@@ -17,6 +17,20 @@ the build must leave `dist/client/index.html`, `dist/server/index.js` and
 `dist/.openai/hosting.json`. The Pages workflow screenshots `?social-preview=1`
 at 1200 x 627, so the hero must fit that box.
 
+The page has one idea: "Done? Show your hand." One live 3D hand acts out every section. `src/hand/scene.js`
+decides where it is and what it does (each section has an empty `[data-hand]` box), `engine.js` draws it
+(raw WebGL 2, no library), `poses.js` holds the poses, `mesh.js` smooths the mesh.
+- The hand's shape is `hand/right.glb` (WebXR Input Profiles, MIT, (c) 2019 Amazon). `node hand/build-mesh.mjs`
+  rebuilds `src/hand/hand.bin`. Keep `public/hand-license.txt`: the licence notice must ship with the site.
+- `src/verdicts.json` is real `ledger.py` output for all 32 switch settings. When `check-sources` says
+  ledger.py changed, run `python3 scripts/make-verdicts.py` (about 8 s). Never edit the file by hand.
+- "Break the fix" replays `examples/csv-import-dupes/oldhand/build/mutation.txt` word for word.
+- No WebGL, a software renderer or `?social-preview=1` gets the still prints `src/hand/*.webp`. To redraw them,
+  open `hand/posters.html` on the dev server; `window.out` holds them as data URLs.
+- `?live=1` runs the hand on a software renderer and sets `window.oldhand`, for headless tests only.
+- Reduced motion and "Pause motion" both mean: no pinned scrolling, no loops, every stage text visible.
+- `styles.css` sets `color-scheme` per section (`.night` dark, `.paper` light); Astryx tokens follow it.
+
 The page is built on Astryx with the `oldhand` theme (themes/oldhand, changed only through
 `npx astryx experimental theme editor`). The rules above win over the generated ASTRYX block
 below: this page keeps its own editorial layout (semantic HTML and CSS grid, not a page template)
