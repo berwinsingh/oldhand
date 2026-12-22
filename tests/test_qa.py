@@ -66,6 +66,57 @@ class Base(unittest.TestCase):
         return r
 
 
+class ScreenAfter(Base):
+    """2.3: a UI scenario says what is on screen once the last action has finished, and which paths it covers."""
+    def test_ui_acceptance_and_failing_case_need_after(self):
+        scen = example()
+        del scen[0]["after"]
+        self.assertTrue(any(e.startswith("S1: ") and "after" in e for e in self.errors(scen)[0]))
+        for bad in ([], [" "], "closed", None):
+            scen[0]["after"] = bad
+            self.assertTrue(self.errors(scen)[0], bad)
+        scen[0].update(kind="failing-case", surface="native")
+        del scen[0]["after"]
+        self.assertTrue(any("after" in e for e in self.errors(scen)[0]))
+        self.assertFalse(any(e.startswith("S2") for e in self.errors(scen)[0]))  # an API call has no screen
+
+    def test_the_brief_asks_what_is_left_on_screen(self):
+        qa.init(self.d)
+        qa.write_briefs(self.d)
+        def brief(sid):
+            with open(os.path.join(self.d, "qa", "briefs", sid + ".md"), encoding="utf-8") as fh:
+                return fh.read()
+        web, api = brief("S1"), brief("S2")
+        for line in example()[0]["after"]:
+            self.assertIn("  - " + line, web)
+        self.assertIn("did the dialog, menu or form close", web)
+        self.assertIn("did the dialog, menu or form close", brief("S5"))  # every web brief, with or without `after`
+        self.assertNotIn("dialog", api)
+        self.assertNotIn("After the last action", api)
+
+    def test_covers_reaches_the_ledger(self):
+        for p in ("web", "api"):
+            os.makedirs(os.path.join(self.root, p))
+        scen = example()
+        scen[0]["covers"] = ["web/"]
+        self.write_scenarios(scen)
+        qa.init(self.d)
+        self.result("S1")
+        self.result("S3")
+        qa.tally(self.d, record=True)
+        self.assertEqual([c.get("covers") for c in ledger.load(self.d)["checks"]], [["web"], None])
+
+    def test_bad_covers_stop_at_init(self):
+        for bad in (["nope"], "web", [1], [""]):
+            with self.subTest(covers=bad):
+                scen = example()
+                scen[0]["covers"] = bad
+                self.write_scenarios(scen)
+                code, _, err = cli("oldhand-qa", "qa", "init", "--dir", self.d)
+                self.assertEqual(code, 2)
+                self.assertIn("S1", err)
+
+
 class Validate(Base):
     def test_the_example_is_valid_and_covers_the_contract(self):
         errors, warnings, scen = self.errors(example())
@@ -287,6 +338,8 @@ class Flow(Base):
         self.assertEqual(qa.tally(self.d, record=True)["recorded"], [])
         self.result("S2", "pass")
         self.assertEqual([t[0] for t in qa.tally(self.d, record=True)["recorded"]], ["S2"])
+        for what in ledger.WAIVABLE:
+            ledger.waive(self.d, what, "not what this test is about", "user")
         res = ledger.evaluate(self.d)
         self.assertEqual(res["verdict"], "NOT YET")  # QA alone is not enough: the lead must re-run one itself
         self.assertTrue(any("--lead" in r for r in res["reasons"]))

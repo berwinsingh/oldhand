@@ -31,7 +31,7 @@ survive an honest attempt to refute them: a made-up defect costs as much as a mi
 `python3 "${CLAUDE_SKILL_DIR}/../oldhand-build/scripts/mutate.py"`, and the lens file is
 `${CLAUDE_SKILL_DIR}/lenses.md`; run their commands one at a time. If that variable is not expanded on your
 host, use this skill's own folder and its siblings; if ledger.py is not there, the pack is only partly
-installed: tell the user to install all 11 skills and stop. `D` is the task folder. Reads `contract.md`,
+installed: tell the user to install all 10 skills and stop. `D` is the task folder. Reads `contract.md`,
 `plan.md`, `build.md`, `trace.md`, the diff. Writes `D/review/`, `D/review.md`, findings, fixes, records.
 
 ## Step 1: Load the task and the change
@@ -103,12 +103,11 @@ For every finding: (1) open `file:line` on the current tree and check the code i
 the caller or input that reaches it and any guard upstream (`trace.md` helps); (3) check this change
 introduced it or made it worse; (4) prove it the cheapest way: the scenario in a temp copy, a throwaway
 test, or the actual attack run locally (untrusted code: by reading only). Then:
-- Refuted: one line in `review.md` saying why.
+- Refuted: one line in `review.md`. Duplicates: one finding naming every lens. Regrade by `lenses.md`, with a reason.
 - Survives (the code fails for a concrete input): `LEDGER finding add --dir D --sev <high|medium|low>
   --lens <lens> --where <file:line> --text "<defect>; <input> -> <result>"`.
 - Neither proven nor refuted: add it as low, text starting `unconfirmed:` and naming what would prove it.
 - A real defect this change did not cause: a follow-up in `review.md`, not a ledger finding.
-- Duplicates across lenses: one finding naming every lens; regrade by `lenses.md`, with a reason.
 
 Exit: every finding is refuted, recorded, merged or a follow-up; nothing recorded that you did not check.
 
@@ -145,7 +144,8 @@ Start with `# Review: <task title>`, a line `At <HEAD commit> · Chair: lead:<mo
 Result, by rule: `clear` (no high or medium survived), `fixed` (all of them fixed), `open` (one open or
 deferred). Then: Survived (ledger id, resolution, the check proving each fix); Refuted (claim, why it
 fails); Follow-ups (lows, pre-existing defects, out of scope); Round 2 (outcome, or why skipped).
-In any mode, record each criterion with `(proof: review)`: `LEDGER record --dir D --id <id> --kind
+In any mode, record each criterion with `(proof: review)`, and in implement mode AC1 whatever its proof (the
+full route's verdict asks for it): `LEDGER record --dir D --id <id> --kind
 review --status <pass|fail> --evidence D/review.md --by "lead:<model>" --cmd oldhand-review`, pass when
 no high or medium against it is still open.
 
@@ -174,4 +174,4 @@ Exit: the table's counts match the findings listed below it.
 how many survived, high and medium fixed, lows listed as follow-ups. Next: `oldhand-qa` (review-only:
 `oldhand-ship`).
 
-contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn
+contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship

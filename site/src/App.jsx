@@ -43,7 +43,7 @@ const installs = [
     label: "npx",
     blocks: [NPX],
     note:
-      "Installs all eleven skills under ~/.agents/skills and links them for the agents it finds. Add -a cursor (or codex, github-copilot, gemini-cli, opencode, claude-code) to skip the picker.",
+      "Installs all ten skills under ~/.agents/skills and links them for the agents it finds. Add -a cursor (or codex, github-copilot, gemini-cli, opencode, claude-code) to skip the picker.",
     tested: `Tested ${TESTED} on macOS with skills 1.7.2 for claude-code, codex, cursor, github-copilot, gemini-cli and opencode, from a local checkout of this repository.`,
     then: [
       ["Claude Code, Cursor, Copilot, Kiro, Antigravity", `/oldhand ${EXAMPLE}`],
@@ -75,7 +75,7 @@ const installs = [
     ],
     note:
       "~/.agents/skills is read by Codex, Cursor, Copilot, Gemini CLI, OpenCode, Amp, Roo, Goose, Droid and Junie; ~/.claude/skills by Claude Code. Update with git -C ~/.oldhand pull.",
-    tested: `Tested ${TESTED} on macOS with git 2.55.0 and zsh 5.9 against a clone of this branch: eleven links in each folder, and running it twice changes nothing.`,
+    tested: `Tested ${TESTED} on macOS with git 2.55.0 and zsh 5.9 against a clone of this branch: one link per skill in each folder, and running it twice changes nothing.`,
     then: [
       ["Claude Code, Cursor, Copilot", `/oldhand ${EXAMPLE}`],
       ["Codex", `$oldhand ${EXAMPLE}`],
@@ -92,8 +92,7 @@ const stages = [
   ["build", "The fix and one focused test, proven by breaking the fix on purpose and watching the test fail."],
   ["review", "Read-only reviewers, one lens each; the chair tries to refute every finding."],
   ["qa", "A sub-agent per scenario drives the real app and brings back evidence."],
-  ["ship", "A script computes the verdict from the ledger."],
-  ["learn", "The non-obvious lessons go where the project keeps its instructions."],
+  ["ship", "A script computes the verdict from the ledger, and the lessons go where the project keeps its instructions."],
 ];
 
 const tools = [
@@ -242,7 +241,7 @@ function useStill() {
   }, []);
   function toggle(e) {
     const next = !paused;
-    // Pausing unpins the ten stages, so the page gets shorter: keep the pressed button where it was.
+    // Pausing unpins the nine stages, so the page gets shorter: keep the pressed button where it was.
     const button = e.currentTarget;
     const before = button.getBoundingClientRect().top;
     flushSync(() => setPaused(next));
@@ -512,7 +511,7 @@ export function App() {
       <header className="top">
         <a className="wordmark" href="#top"><Mark /> <span>oldhand</span></a>
         <nav aria-label="Sections" className="top-nav">
-          <a href="#how">Ten stages</a>
+          <a href="#how">Nine stages</a>
           <a href="#verdict">Cheat it</a>
           <a href="#benchmark">Benchmark</a>
           <a href="#install">Install</a>
@@ -531,7 +530,7 @@ export function App() {
           </div>
           <div className="hero-copy">
             <p className="say">
-              Coding agents say “done” when they aren’t. Oldhand makes yours prove it: eleven skills, ten stages, and a
+              Coding agents say “done” when they aren’t. Oldhand makes yours prove it: ten skills, nine stages, and a
               script that reads the evidence and prints the verdict.
             </p>
             <CodeBlock code={NPX} language="bash" title="install" width="100%" hasLanguageLabel={false} />
@@ -566,7 +565,7 @@ export function App() {
             <div className="how-stick">
               <div className="wrap how-grid">
                 <div className="how-copy">
-                  <Heading level={2} id="how-title" className="big">Ten cuts before “done”.</Heading>
+                  <Heading level={2} id="how-title" className="big">Nine cuts before “done”.</Heading>
                   <ol className="stages">
                     {stages.map(([name, text], i) => (
                       <li key={name} className={flat || i === at ? "is-on" : i < at ? "is-past" : ""}>

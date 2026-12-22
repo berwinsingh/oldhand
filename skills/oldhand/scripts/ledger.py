@@ -8,13 +8,16 @@ restamps. The verdict is computed from that file, never written by hand.
     python3 ledger.py init --dir .oldhand/<task> --title "<title>" [--mode implement]
     python3 ledger.py sync [--dir D]
     python3 ledger.py run --id AC2 --kind unit --by "lead:fable" [--lead] [--live [--max-age 24h]] \\
-        [--timeout 600] [--dir D] -- python3 -m pytest tests -q
+        [--covers src/api] [--timeout 600] [--dir D] -- python3 -m pytest tests -q
     python3 ledger.py rerun --stale | --check C7 [--by "lead:fable"] [--dir D]
     python3 ledger.py record --id AC1 --kind e2e --status pass --evidence qa/results/S1.json \\
         --by "lead:fable" --cmd "qa.py scenario S1" [--lead] [--live [--max-age 24h]] [--dir D]
     python3 ledger.py finding add --sev high --lens security --where src/x.py:42 --text "<defect>" [--dir D]
     python3 ledger.py finding resolve --id F3 --how fixed|refuted|deferred --note "<why>" [--accepted-by user] [--dir D]
     python3 ledger.py restamp --check C7 --reason "<why the change since cannot affect it>" [--dir D]
+    python3 ledger.py waive --what mutation|review --reason "<why>" [--accepted-by user] [--dir D]
+    python3 ledger.py escape --dir <earlier task> --where "<screen>" --text "<what the user saw>" --missed "<why>"
+    python3 ledger.py escapes [--root FOLDER]
     python3 ledger.py void --check C7 --reason "<why the check no longer applies>" [--dir D]
     python3 ledger.py verdict [--dir D] [--json]
     python3 ledger.py status [--dir D]
@@ -62,6 +65,11 @@ or earlier keep their old fingerprint (commit, diff hash, untracked hash) and ar
 that way. Outside git the fingerprint is "no-git" and file changes are not tracked; the
 verdict says so. If git fails where git was in use, that is an error, never "no-git".
 
+`--covers <file or folder>` (repeat it) limits a check to the paths it depends on: a change elsewhere leaves it
+fresh, a change inside them, or to a dependency file next to or above them (package.json, Cargo.lock, Dockerfile...),
+makes it stale. When git cannot name the changed files the check is stale. The verdict prints each scope and what
+changed outside it.
+
 Three more things make a check stale; each is stamped only when it applies, so a repo
 with none of them records and decides exactly as before:
   runtime  A pin file at the project root (.nvmrc, .node-version, .python-version,
@@ -77,9 +85,19 @@ with none of them records and decides exactly as before:
            Older than its max age (default 24h), it is stale. Only timestamps are compared.
 restamp clears file changes only; the other three need a re-run.
 
+Implement mode has a route, from the contract's `Route: full|lean` line (default full). Both need a KILLED mutation
+(mutate.py). Full also needs an oldhand-review record whose evidence is a file. Lean has no independent review, the
+verdict says so, and sync refuses it when the contract's `Touches:` line names anything but none. `waive` skips the
+mutation check with a reason, or the review with the user's acceptance; every verdict prints it. A ledger made before
+2.3 has no route and is judged by the old rules.
+
+An escape is a bug the user found after VERIFIED. `escape` records it on the task that missed it, as an open finding,
+without making that task the active one; `escapes` lists them for the project.
+
 Verdict, in this order:
-  INCOMPLETE  no contract or criteria, or a live criterion has no counted check of its proof kind
-  NOT YET     a counted check fails or is stale, a high/medium finding is open or deferred
+  INCOMPLETE  no contract or criteria, a live criterion has no counted check of its proof kind, or the route's review
+              or mutation check is missing
+  NOT YET     a counted check fails or is stale, a mutation survived, a high/medium finding is open or deferred
               without the user's acceptance, or (implement/verify) no current e2e pass by the lead
   BLOCKED     otherwise, a counted check is blocked
   VERIFIED    everything above is clear
@@ -124,6 +142,14 @@ except ImportError:  # Windows
     import msvcrt
 
 MODES = ("implement", "plan-only", "investigate", "verify")
+ROUTES = ("full", "lean")
+# What a lean run may not touch: these changes need a reviewer who did not write them. The contract's Touches line
+# names them. Personal data counts when the change decides who gets it, not when a fix only reads or cleans it: most
+# small fixes in a business app touch a name or an email.
+SENSITIVE = ("auth", "permissions", "money", "personal-data-access", "data-deletion", "migrations", "secrets",
+             "public-api")
+WAIVABLE = ("review", "mutation")
+REVIEW_CMD = "oldhand-review"  # the --cmd oldhand-review records its result with
 KINDS = ("e2e", "integration", "unit", "mutation", "review", "manual")
 STATUSES = ("pass", "fail", "blocked", "baseline-fail")
 SEVS = ("high", "medium", "low")
@@ -136,6 +162,18 @@ CRITERION = re.compile(r"^- ((?:AC|R)\d+): (.+?)(?: \(proof: (e2e|integration|un
 LOOKS_LIKE_CRITERION = re.compile(r"^\s*[-*+]\s*(?:AC|R)\d+\b")
 # The Source line of the template, or a line of its own: never a title like "# Dark Mode: ...".
 MODE_LINE = re.compile(r"^(?:Source:.*?\s)?Mode:\s*([A-Za-z-]+)", re.M)
+ROUTE_LINE = re.compile(r"^(?:(?:Source|Mode):.*?\s)?Route:\s*([A-Za-z-]+)", re.M)
+TOUCHES_LINE = re.compile(r"^(?:(?:Source|Mode|Route):.*?\s)?Touches:[ \t]*([^\n\u00b7]*)", re.M)
+# A changed dependency or container file can affect a check whatever paths it covers (see in_scope). The group is the
+# folder it speaks for: requirements/base.txt and gradle/libs.versions.toml belong to the folder above theirs.
+DEPENDENCY_FILE = re.compile(
+    r"^((?:.*?/)??)(?:requirements/.+\.(?:txt|in)|gradle/(?:[^/]+\.versions\.toml|wrapper/[^/]+\.properties)|package(?:-lock)?\.json|npm-shrinkwrap\.json|pnpm-(?:lock|workspace)\.yaml|yarn\.lock|bun\.lockb?|"
+    r"Cargo\.(?:toml|lock)|pyproject\.toml|poetry\.lock|uv\.lock|pdm\.lock|Pipfile(?:\.lock)?|environment\.ya?ml|[\w.-]*requirements[\w.-]*\.(?:txt|in)|"
+    r"setup\.(?:py|cfg)|go\.(?:mod|sum|work)|Gemfile(?:\.lock)?|composer\.(?:json|lock)|pom\.xml|"
+    r"(?:build|settings)\.gradle(?:\.kts)?|gradle\.properties|pubspec\.(?:yaml|lock)|\.gitmodules|"
+    r"constraints\.txt|flake\.lock|global\.json|mix\.(?:exs|lock)|deno\.(?:jsonc?|lock)|Package\.(?:swift|resolved)|Podfile(?:\.lock)?|"
+    r"[^/]+\.(?:cs|fs|vb)proj|Directory\.[\w.]+\.props|packages\.lock\.json|"
+    r"Dockerfile[\w.-]*|(?:docker-)?compose[\w.-]*\.ya?ml)$")
 PATHISH = re.compile(r"[/\\]|\.[A-Za-z][A-Za-z0-9]{0,4}$")
 BIG = 5 * 1024 * 1024
 EXCLUDE = ":(exclude,glob)**/.oldhand/**"
@@ -373,6 +411,91 @@ def changed_files(root, then, now, listings=None):
             + sorted(k for k in set(a) | set(b) if a.get(k) != b.get(k)))
 
 
+def _files_at(root, rel):
+    """The files at rel or inside it that are on disk and that git tracks or would add, as paths from the root."""
+    if not repo_root(root):
+        return [rel] if os.path.lexists(os.path.join(root, rel)) else []
+    names = _git(["--literal-pathspecs", "ls-files", "-z", "--cached", "--others", "--exclude-standard", "--", rel], root)
+    return [n for n in map(os.fsdecode, (names or b"").split(b"\0")) if n and os.path.lexists(os.path.join(root, n))]
+
+
+def not_ambiguous(root, paths):
+    """Refuse a --covers path typed in a sub-folder that is there and at the project root too: which one is meant?"""
+    here, top = os.path.realpath(os.getcwd()), os.path.realpath(root or os.getcwd())
+    for p in paths or []:
+        if here != top and p.strip() and not os.path.isabs(p) and all(os.path.lexists(os.path.join(x, p)) for x in (here, top)):
+            raise LedgerError("--covers %s is in %s and in %s: give the full path of the one you mean" % (p, here, top))
+
+
+def parse_covers(root, paths):
+    """The files and folders a check depends on, as paths from the project root with "/", or None for the whole
+    tree. Each must hold a file git sees: a typo or an ignored folder would leave the check fresh forever. git sees
+    a symlink but not what changes behind it, so what a link points at is added."""
+    out = set()
+    for given in paths or []:
+        path = given.strip()
+        rel = os.path.normpath(path) if path and not os.path.isabs(path) else path
+        if root and os.path.isabs(path):
+            rel = os.path.relpath(os.path.realpath(path), os.path.realpath(root))
+        if not root or not path or rel.split(os.sep)[0] == os.pardir:
+            raise LedgerError("--covers %r is not a file or folder of this project: give paths from the project root"
+                              % given)
+        top = os.path.realpath(root)
+
+        def target(x):
+            return os.path.relpath(os.path.realpath(os.path.join(root, x)), top)
+
+        if rel.split(os.sep)[0] == ".oldhand" or not (_files_at(root, rel) or (
+                target(rel).split(os.sep)[0] != os.pardir and _files_at(root, target(rel)))):
+            raise LedgerError("--covers %s: no file git tracks or would add is there (looked from %s). Give existing "
+                              "files or folders, without wildcards" % (given, root))
+        parts = rel.split(os.sep)
+        above = [os.path.join(*parts[:i + 1]) for i in range(len(parts))]
+        todo = [next((x for x in above if os.path.islink(os.path.join(root, x))), rel)]  # a path behind a link is that link
+        while todo:
+            rel = todo.pop()
+            if rel == os.curdir:
+                return None
+            files = [] if rel.replace(os.sep, "/") in out else _files_at(root, rel)
+            if files:  # none: seen already, or an ignored folder a link points at, where git sees no change with any scope
+                out.add(rel.replace(os.sep, "/"))
+            todo += [t for t in (target(x) for x in files if os.path.islink(os.path.join(root, x)))
+                     if t.split(os.sep)[0] != os.pardir]
+    return sorted(out) or None
+
+
+def scope_again(root, covers, then, now):
+    """(the scope for a new run of a check that covered `covers` on tree `then`, why it cannot be kept or ""). Code that
+    moved out of the scope would never make the check stale again, so a covered file that is gone, or a new file
+    outside the scope of the same type as a changed covered one, asks for a new scope."""
+    if not covers or not now:
+        return covers, ""
+    changed = changed_files(root, then, now)
+    if changed is None:
+        return None, "git cannot tell which files changed since"
+    inside = [p for p in changed if any(p == c or p.startswith(c + "/") for c in covers)]
+    here = {p for p in changed if os.path.lexists(os.path.join(root, p))}
+    gone = [p for p in inside if p not in here]
+    if gone:
+        return None, _names(gone) + " is not there any more"
+    types = {os.path.splitext(p)[1] for p in inside}
+    new = [p for p in changed if p in here and p not in inside and os.path.splitext(p)[1] in types and not (
+        then["delta"][p] if p in then["delta"] else then["head"] != "no-head"
+        and _git(["ls-tree", "--full-tree", then["head"], "--", p], root))]
+    return (None, _names(new) + " is new outside it") if new else (parse_covers(root, covers), "")
+
+
+def in_scope(covers, path):
+    """Whether a changed path can affect a check that covers only `covers`: it is one of them or inside one, it
+    is a nested repo that holds one, git could not read it, or it is a dependency file next to or above one."""
+    if path == "unreadable files":
+        return True
+    name = (path[len("submodule "):] if path.startswith("submodule ") else path).rstrip("/")
+    dep = DEPENDENCY_FILE.match(name)
+    return any(name == c or name.startswith(c + "/") or c.startswith(name + "/")
+               or (dep and (c + "/").startswith(dep.group(1))) for c in covers)
+
+
 def _names(paths):
     more = len(paths) - NAMES_SHOWN
     return ", ".join(paths[:NAMES_SHOWN]) + (" and %d more" % more if more > 0 else "")
@@ -598,6 +721,12 @@ def load(d):
         raise LedgerError("%s is missing its criteria/checks/findings/restamps lists: fix it by hand" % p)
     if led.get("mode") not in MODES:
         raise LedgerError("%s has mode %r: set it to one of %s" % (p, led.get("mode"), ", ".join(MODES)))
+    if "route" in led and led["route"] not in ROUTES:
+        raise LedgerError("%s has route %r: set it to one of %s" % (p, led["route"], ", ".join(ROUTES)))
+    if not isinstance(led.get("waivers", []), list) or any(
+            not isinstance(w, dict) or w.get("what") not in WAIVABLE or not isinstance(w.get("reason"), str)
+            for w in led.get("waivers", [])):
+        raise LedgerError("%s has a broken `waivers` list: remove the bad entry by hand and run `ledger.py waive` again" % p)
     for n, ch in enumerate(led["checks"], 1):
         bad = _bad_field(ch)
         if bad:
@@ -611,7 +740,7 @@ def load(d):
 CHECK_FIELDS = {"id": str, "criterion": str, "kind": str, "status": str, "evidence": str, "by": str,
                 "fingerprint": str, "time": str}
 CHECK_OPTIONAL = {"cmd": str, "lead": bool, "pins": dict, "runtime": dict, "env": dict, "live": dict, "run": dict,
-                  "void": dict, "evidence_hash": str}
+                  "void": dict, "evidence_hash": str, "covers": list}
 
 
 def _bad_field(ch):
@@ -625,18 +754,24 @@ def _bad_field(ch):
     for key, kind in CHECK_OPTIONAL.items():
         if ch.get(key) is not None and not isinstance(ch[key], kind):
             return "has a `%s` that is a %s, not a %s" % (key, type(ch[key]).__name__, kind.__name__)
+    if not all(isinstance(c, str) for c in ch.get("covers") or []):
+        return "has a `covers` entry that is not a path"
     age = (ch.get("live") or {}).get("max_age", LIVE_MAX_AGE)
     if isinstance(age, bool) or not isinstance(age, (int, float)) or age <= 0:
         return "has a live `max_age` that is not a number of seconds above 0"
     return None
 
 
-def save(d, led):
+def save(d, led, quiet=False):
+    """quiet keeps the file's time: an entry on an older task must not make it the active one (see where)."""
+    was = os.stat(_ledger_path(d)) if quiet else None
     fd, tmp = tempfile.mkstemp(dir=d, prefix=".ledger-", suffix=".tmp")
     try:
         with os.fdopen(fd, "w", encoding="utf-8") as fh:
             json.dump(led, fh, indent=1, ensure_ascii=False)
             fh.write("\n")
+        if was:
+            os.utime(tmp, ns=(was.st_atime_ns, was.st_mtime_ns))
         os.replace(tmp, _ledger_path(d))
     except BaseException:
         with contextlib.suppress(OSError):
@@ -674,9 +809,9 @@ def resolve_dir(d):
     return os.path.abspath(d)
 
 
-def where(cwd=None):
-    """The active task folder: the one under .oldhand/ in cwd or a folder above it (up to the repo root) whose
-    ledger.json changed last."""
+def _task_folders(cwd=None):
+    """(repo root, [(when its ledger.json changed, task folder)]) for .oldhand/ in cwd and every folder above it,
+    up to the repo root."""
     d = os.path.realpath(cwd or os.getcwd())
     top = repo_root(d)
     top = os.path.realpath(top) if top else d
@@ -693,6 +828,12 @@ def where(cwd=None):
                 p = _ledger_path(os.path.join(base, name))
                 if os.path.isfile(p):
                     found.append((os.path.getmtime(p), os.path.join(base, name)))
+    return top, found
+
+
+def where(cwd=None):
+    """The active task folder: the one whose ledger.json changed last."""
+    top, found = _task_folders(cwd)
     if not found:
         raise LedgerError('no task folder with a ledger.json under %s: start one with '
                           '`ledger.py init --dir .oldhand/<task> --title "..."` (oldhand-contract), or pass --dir'
@@ -712,7 +853,7 @@ def init(d, title, mode="implement"):
         if os.path.exists(_ledger_path(d)):
             raise LedgerError("%s already has a ledger: run `ledger.py sync --dir %s` to re-read contract.md, "
                               "or pick a new task folder" % (d, d))
-        save(d, {"title": title.strip(), "mode": mode, "created": now(),
+        save(d, {"title": title.strip(), "mode": mode, "route": "full", "created": now(),
                  "criteria": [], "checks": [], "findings": [], "restamps": []})
     result = exclude_oldhand(d)
     if os.path.exists(os.path.join(d, "contract.md")):
@@ -748,8 +889,57 @@ def parse_contract(text):
     return mode, found, problems
 
 
+def parse_route(text, mode):
+    """(route or None, [problems]) from the contract's Route and Touches lines. Lean has no independent review, so an
+    implement contract must say it touches nothing sensitive."""
+    m = ROUTE_LINE.search(text)
+    route = m.group(1).lower() if m else None
+    if route and route not in ROUTES:
+        return None, ["Route %r is not one of %s" % (m.group(1), ", ".join(ROUTES))]
+    m = TOUCHES_LINE.search(text)
+    touches = [t for t in re.split(r"[,\s]+", m.group(1).lower()) if t] if m else []
+    unknown = [t for t in touches if t != "none" and t not in SENSITIVE]
+    if "personal-data" in unknown:
+        return route, ["Touches personal-data: write personal-data-access when the change affects who can see, export or "
+                       "receive personal data (masking and encryption count); leave it out when the change only reads, "
+                       "matches or cleans it"]
+    if unknown:
+        return route, ["Touches %s: use none, or any of %s" % (", ".join(unknown), ", ".join(SENSITIVE))]
+    if route == "lean" and mode == "implement":
+        if not touches:
+            return route, ["Route: lean needs a Touches line: `Touches: none`, or what the change touches of %s"
+                           % ", ".join(SENSITIVE)]
+        if touches != ["none"]:
+            return route, ["Route: lean has no independent review, and this change touches %s: set Route: full"
+                           % ", ".join(t for t in touches if t != "none")]
+    return route, []
+
+
 def default_proof(mode):
     return "e2e" if mode in ("implement", "verify") else "review"
+
+
+def _read_contract(text, led):
+    """(mode or None, criteria, route or None, [problems]). A ledger from before 2.3 has no route and keeps the old
+    rules until its contract names one; there, other text after "Route:" or "Touches:" is only text."""
+    mode, found, problems = parse_contract(text)
+    route, more = parse_route(text, mode or led["mode"])
+    if "route" in led or route:
+        return mode, found, route or "full", problems + more
+    return mode, found, None, problems
+
+
+def out_of_sync(d, led):
+    """What contract.md says now that the ledger was never told, as text, or ""."""
+    with open(os.path.join(d, "contract.md"), encoding="utf-8") as fh:
+        mode, found, route, problems = _read_contract(fh.read(), led)
+    if problems:
+        return "; ".join(problems)
+    mode = mode or led["mode"]
+    said = {"mode " + mode, "route " + route} | {(f["id"], f["text"], f["proof"] or default_proof(mode)) for f in found}
+    known = {"mode " + led["mode"], "route " + led["route"]} | {
+        (c["id"], c["text"], c["proof"]) for c in led["criteria"] if c["status"] == "live"}
+    return ", ".join(sorted({x if isinstance(x, str) else x[0] for x in said ^ known}))
 
 
 def sync(d):
@@ -761,13 +951,17 @@ def sync(d):
         if not os.path.exists(cp):
             raise LedgerError("no contract.md in %s: write it first (oldhand-contract), then run sync" % d)
         with open(cp, encoding="utf-8") as fh:
-            mode, found, problems = parse_contract(fh.read())
+            text = fh.read()
+        mode, found, route, problems = _read_contract(text, led)
         if problems:
             raise LedgerError("contract.md has problems, nothing was changed:\n  - " + "\n  - ".join(problems))
         changes = []
         if mode and mode != led["mode"]:
             changes.append("mode %s -> %s" % (led["mode"], mode))
             led["mode"] = mode
+        if route and route != led.get("route"):
+            changes.append("route %s -> %s" % (led.get("route", "not set"), route))
+            led["route"] = route
         by_id = {c["id"]: c for c in led["criteria"]}
         for f in found:
             proof = f["proof"] or default_proof(led["mode"])
@@ -808,6 +1002,13 @@ def criterion(led, cid):
             return c
     live = ", ".join(c["id"] for c in led["criteria"] if c["status"] == "live") or "none yet"
     raise LedgerError("no criterion %s (live: %s): add it to contract.md and run `ledger.py sync`" % (cid, live))
+
+
+def _keep_tree(led, fp, info):
+    """Store what differs from the commit, so a later verdict can name the files that changed; unused ones go."""
+    if info:
+        used = {x["fingerprint"] for x in led["checks"] + led["restamps"]}
+        led["trees"] = dict({k: v for k, v in led.get("trees", {}).items() if k in used}, **{fp: info})
 
 
 # --- records ---
@@ -856,9 +1057,11 @@ def evidence_problem(d, root, ch):
     return "empty" if was == "empty" else "changed" if evidence_hash(path) != was else None
 
 
-def record(d, cid, kind, status, evidence, by, cmd=None, lead=False, live=False, max_age=None, run=None, tree=None):
+def record(d, cid, kind, status, evidence, by, cmd=None, lead=False, live=False, max_age=None, run=None, tree=None,
+           covers=None):
     """Append a check. Returns (check, warning or None). `run` and `tree` are set by run(): what the command
-    ledger.py ran itself did, and the (fingerprint, info) of the tree it started on."""
+    ledger.py ran itself did, and the (fingerprint, info) of the tree it started on. `covers`: the paths the check
+    depends on (run() has validated them already)."""
     d = os.path.abspath(d)
     if max_age is not None and not live:
         raise LedgerError("--max-age only applies to a live check: add --live, or drop --max-age")
@@ -875,6 +1078,7 @@ def record(d, cid, kind, status, evidence, by, cmd=None, lead=False, live=False,
         raise LedgerError('--cmd is empty: name the check (the test command, "qa.py scenario S1", "rca.md"). A re-run '
                           'with the same --cmd replaces its earlier run; different checks never hide each other')
     root = project_root(d)
+    covers = covers if run else parse_covers(root, covers)
     pins = pin_files(root)
     runtime = {r: probe(r, root) for r in sorted(pinned_runtimes(root, pins))}
     names = env_names(root)
@@ -890,9 +1094,9 @@ def record(d, cid, kind, status, evidence, by, cmd=None, lead=False, live=False,
             check["evidence_hash"] = proof
         if run:
             check["run"] = run
-        if info:  # what differs from the commit, so a later stale reason can name the files; unused ones dropped
-            used = {ch["fingerprint"] for ch in led["checks"]}
-            led["trees"] = dict({k: v for k, v in led.get("trees", {}).items() if k in used}, **{fp: info})
+        if covers:
+            check["covers"] = covers
+        _keep_tree(led, fp, info)
         # Stamped only when they apply, so a project without pins, env names or live checks records as before.
         if pins:
             check.update(pins=pins, runtime=runtime)
@@ -1074,7 +1278,7 @@ def _runnable(key, check, root):
     return None
 
 
-def _run(d, cid, kind, by, line, lead, live, max_age, timeout):
+def _run(d, cid, kind, by, line, lead, live, max_age, timeout, covers=None):
     """Run a shell line from the project root, save its output under <task>/runs/ and record the result on the
     tree the command started on. Returns (check, warning or None, the output's last lines)."""
     root, line = project_root(d) or os.getcwd(), line.strip()
@@ -1116,13 +1320,15 @@ def _run(d, cid, kind, by, line, lead, live, max_age, timeout):
     if key:
         done["signed"] = _signature(key, {"cmd": line, "criterion": cid, "kind": kind}, root)
     check, warning = record(d, cid, kind, status, "runs/" + name, by, cmd=line, lead=lead, live=live,
-                            max_age=max_age, run=done, tree=before)
+                            max_age=max_age, run=done, tree=before, covers=covers)
     if not key:
         warning = "\n".join(x for x in (warning, "no folder for the rerun key could be written, so `rerun` will not "
                                                  "run this check again") if x)
     after = tree_info(d)
     if after[0] != before[0]:  # the check proves the tree it started on, which is no longer the tree
         changed = changed_files(root, before[1], after[1])
+        if covers and changed and not any(in_scope(covers, p) for p in changed):
+            return check, warning, body.decode("utf-8", "replace").splitlines()[-15:]
         warning = "\n".join(x for x in (warning, (
             "files changed while the command ran%s, so this check is already stale. If the command writes them "
             "itself, add them to .gitignore or .git/info/exclude; otherwise run it again"
@@ -1134,7 +1340,7 @@ def _shell_join(argv):
     return subprocess.list2cmdline(argv) if os.name == "nt" else " ".join(shlex.quote(a) for a in argv)
 
 
-def run(d, cid, kind, by, argv, lead=False, live=False, max_age=None, timeout=RUN_TIMEOUT):
+def run(d, cid, kind, by, argv, lead=False, live=False, max_age=None, timeout=RUN_TIMEOUT, covers=None):
     """Run a command and record the result as a check: pass when it exits 0, fail otherwise. One argument is taken
     as a whole shell line; several are quoted and joined. A run started in a sub-folder is stored as
     `cd <sub-folder> && <command>` from the project root, so `rerun` can repeat it from anywhere."""
@@ -1157,12 +1363,13 @@ def run(d, cid, kind, by, argv, lead=False, live=False, max_age=None, timeout=RU
     criterion(load(d), cid)
     line = argv[0] if len(argv) == 1 else _shell_join(argv)
     root, cwd = project_root(d), os.path.realpath(os.getcwd())
+    covers = parse_covers(root, covers)  # a bad path stops here, before the command runs
     if root and cwd != os.path.realpath(root):
         rel = os.path.relpath(cwd, os.path.realpath(root))
         # "./" keeps a folder named like an option from being read as one; cmd.exe needs the double quotes.
         there = cwd if rel.startswith("..") else os.path.join(".", rel)
         line = "cd %s && %s" % ('"%s"' % there if os.name == "nt" else shlex.quote(there), line)
-    return _run(d, cid, kind, by, line, lead, live, max_age, timeout)
+    return _run(d, cid, kind, by, line, lead, live, max_age, timeout, covers)
 
 
 def rerun(d, stale=False, check=None, by=None):
@@ -1183,12 +1390,17 @@ def rerun(d, stale=False, check=None, by=None):
         todo = [ch for ch in led["checks"] if ch["id"] in ids]
     else:
         raise LedgerError("say what to run again: --stale for every stale check, or --check C<n> for one")
-    done = []
+    done, tree = [], tree_info(d, led)[1]
     for ch in (c for c in todo if not _runnable(key, c, root)):
+        covers, lost = scope_again(root, ch.get("covers"), led.get("trees", {}).get(ch["fingerprint"]), tree)
         age = ch["live"].get("max_age", LIVE_MAX_AGE) if ch.get("live") else None
         new, warning, tail = _run(d, ch["criterion"], ch["kind"], by or ch["by"], ch["cmd"], ch.get("lead", False),
                                   bool(ch.get("live")), None if age is None else "%d" % age,
-                                  ch["run"].get("timeout") or RUN_TIMEOUT)
+                                  ch["run"].get("timeout") or RUN_TIMEOUT, covers)
+        if lost:
+            warning = "\n".join(x for x in (warning, "%s covers the whole project: %s covered only %s, and %s. To scope it "
+                                "again, use `run` with --covers for where that code is now"
+                                % (new["id"], ch["id"], _names(ch["covers"]), lost)) if x)
         done.append((ch, new, warning, tail))
     return done, [(c, _runnable(key, c, root)) for c in todo if _runnable(key, c, root)]
 
@@ -1209,6 +1421,58 @@ def finding_add(d, sev, lens, where_, text):
     return f
 
 
+def escape_add(d, where_, text, missed):
+    """Record on task d a bug the user found after its verdict said VERIFIED. It is an open finding, so that task is
+    no longer VERIFIED until it is resolved; the task in progress stays the active one."""
+    d = os.path.abspath(d)
+    for name, v in (("--where", where_), ("--text", text), ("--missed", missed)):
+        if not (v or "").strip():
+            raise LedgerError("%s is empty: an escape needs the screen or file, what the user saw, and why no check "
+                              "caught it" % name)
+    with _locked(d):
+        led = load(d)
+        f = {"id": "F%d" % (len(led["findings"]) + 1), "sev": "high", "lens": "escape", "where": where_.strip(),
+             "text": text.strip(), "missed": missed.strip(), "status": "open", "note": "", "accepted_by": "",
+             "time": now()}
+        led["findings"].append(f)
+        save(d, led, quiet=True)
+    return f
+
+
+def escapes(cwd=None):
+    """[(task folder, title, finding)] for every recorded escape in this project, oldest first."""
+    out = []
+    for _, folder in _task_folders(cwd)[1]:
+        try:
+            led = load(folder)
+        except LedgerError as e:  # one damaged task does not hide the others
+            _warn("skipped a task: %s" % e)
+            continue
+        out += [(folder, led["title"], f) for f in led["findings"] if f.get("lens") == "escape"]
+    return sorted(out, key=lambda x: x[2]["time"])
+
+
+def waive(d, what, reason, accepted_by=None):
+    """Let the verdict pass without a review or a mutation check. The reason is printed with every verdict."""
+    d = os.path.abspath(d)
+    if what not in WAIVABLE:
+        raise LedgerError("--what %r is not one of %s" % (what, ", ".join(WAIVABLE)))
+    if not (reason or "").strip():
+        raise LedgerError("--reason is empty: say why this change does not need it")
+    with _locked(d):
+        led = load(d)
+        if led["mode"] != "implement" or "route" not in led:
+            raise LedgerError("the verdict does not ask this task for a %s, so there is nothing to waive" % what)
+        if what == "review" and led["route"] == "lean":
+            raise LedgerError("the lean route has no independent review and its verdict says so: nothing to waive")
+        if what == "review" and accepted_by != "user":
+            raise LedgerError("only the user can accept a full run without a review: ask, then add --accepted-by user")
+        w = {"what": what, "reason": reason.strip(), "accepted_by": accepted_by or "", "time": now()}
+        led["waivers"] = [x for x in led.get("waivers", []) if x["what"] != what] + [w]
+        save(d, led)
+    return w
+
+
 def finding_resolve(d, fid, how, note, accepted_by=None):
     d = os.path.abspath(d)
     if how not in HOWS:
@@ -1224,7 +1488,7 @@ def finding_resolve(d, fid, how, note, accepted_by=None):
         for f in led["findings"]:
             if f["id"] == fid:
                 f.update(status=how, note=note.strip(), accepted_by=accepted_by or "", resolved=now())
-                save(d, led)
+                save(d, led, quiet=f["lens"] == "escape")
                 return f
     known = ", ".join(f["id"] for f in led["findings"]) or "none yet"
     raise LedgerError("no finding %s (known: %s): see `ledger.py status`" % (fid, known))
@@ -1245,15 +1509,20 @@ def restamp(d, cid, reason):
     with _locked(d):
         led = load(d)
         check = _check(led, cid)
-        fp = fingerprint(d, led)
+        fp, info = tree_info(d, led)
         if fp == "no-git":
             raise LedgerError("no git here, so checks never go stale and there is nothing to restamp")
         was = check["fingerprint"]
         if was == fp or (legacy(was) and was == _legacy_tree_state(repo_root(d))) \
                 or any(r["check"] == cid and r["fingerprint"] == fp for r in led["restamps"]):
             return None
+        covers, lost = scope_again(project_root(d), check.get("covers"), led.get("trees", {}).get(was), info)
+        if covers != check.get("covers"):
+            raise LedgerError("%s covers only %s, and %s: a restamp would keep the old scope. Run the check again with --covers "
+                              "for where that code is now" % (cid, _names(check["covers"]), lost or "a link in it points elsewhere now"))
         r = {"check": cid, "reason": reason.strip(), "from": check["fingerprint"], "fingerprint": fp, "time": now()}
         led["restamps"].append(r)
+        _keep_tree(led, fp, info)
         save(d, led)
     return r
 
@@ -1277,6 +1546,60 @@ def satisfying(proof):
     if proof in RANK:
         return {k for k, r in RANK.items() if r >= RANK[proof]}
     return {proof}
+
+
+def _route(led, live, current, review_problem, since_text, incomplete, notyet):
+    """What an implement run must leave besides its passing checks: a KILLED mutation, and on the full route an
+    oldhand-review record. Adds what is missing to incomplete and notyet. Returns (caveats for the verdict line,
+    [how the change was reviewed and guarded])."""
+    if "route" not in led:
+        return [], ["this ledger is from before 2.3, so no review or mutation check was asked for"]
+    waived = {w["what"]: w["reason"] for w in led.get("waivers", [])}
+    last = {}  # the latest run of each review and mutation check; an ERROR mutation run proved nothing either way
+    for ch in led["checks"]:
+        if ch["kind"] in WAIVABLE and ch["criterion"] in live and not ch.get("void") and (
+                ch["kind"], ch["status"]) != ("mutation", "blocked"):
+            last[ch["kind"], ch["criterion"], ch.get("cmd")] = ch
+    mutations = [ch for ch in last.values() if ch["kind"] == "mutation"]
+    survived = [ch for ch in mutations if ch["status"] == "fail"]
+    killed = [ch for ch in mutations if ch["status"] == "pass" and current(ch)]
+    for ch in survived:
+        notyet.append("%s: the mutation check on %s SURVIVED, so the test does not guard that line: strengthen the test "
+                      "and run mutate.py again with the same --find and --replace. When that line is gone or the break changes "
+                      "nothing, `ledger.py void --check %s --reason ...`" % (ch["id"], ch["criterion"], ch["id"]))
+    caveats, how = [], []
+    if killed:
+        oldest = min(killed, key=lambda ch: ch["time"])
+        how.append("mutation KILLED (%s)%s" % (_names([ch["id"] for ch in killed]), since_text(oldest, "mutation check")))
+    elif not survived and "mutation" in waived:
+        caveats.append("mutation check waived: " + waived["mutation"])
+    elif not survived:
+        older = [ch["id"] for ch in mutations if ch["status"] == "pass"]
+        incomplete.append("%s: run mutate.py on the fixed line (oldhand-build), or `ledger.py waive --what mutation "
+                          "--reason ...` when no test can guard this change" % (
+                              "%s was KILLED for an older wording of the criterion" % _names(older) if older
+                              else "no mutation check was KILLED"))
+    if led["route"] == "lean":
+        return ["lean: no independent review"] + caveats, ["lean route, no independent review"] + how
+    reviews = [ch for ch in last.values() if ch["kind"] == "review" and ch.get("cmd") == REVIEW_CMD]
+    for ch in reviews:
+        if ch["status"] == "fail":
+            notyet.append("%s: the review of %s says fail: fix what it found and record the review again"
+                          % (ch["id"], ch["criterion"]))
+    passed = [ch for ch in reviews if ch["status"] == "pass"]
+    done = [ch for ch in passed if not review_problem(ch)]
+    if done:
+        newest = max(done, key=lambda ch: ch["time"])
+        return caveats, ["reviewed (%s)%s" % (newest["id"], since_text(newest, "review"))] + how
+    if "review" in waived:
+        return ["review waived by the user: " + waived["review"]] + caveats, ["review waived by the user"] + how
+    for ch in passed:
+        incomplete.append("%s does not count as the review: %s. Record it again with --evidence review.md; that is not "
+                          "a new review round" % (ch["id"], review_problem(ch)))
+    if not passed:
+        incomplete.append("no review yet: run oldhand-review, which records review.md with --kind review --cmd %s. The "
+                          "lean route has no review, only for a small change that touches nothing sensitive" % REVIEW_CMD)
+    return caveats, how
 
 
 def evaluate(d):
@@ -1313,8 +1636,22 @@ def evaluate(d):
             old.append(_legacy_tree_state(repo_root(d)))
         return old[0]
 
-    def files_fresh(ch):
+    def moved(ch, since_fp=None):
+        """The files changed since the check (or since since_fp) that can affect it, None when git cannot tell."""
+        changed = changed_files(root, trees.get(since_fp or ch["fingerprint"]), info, listings)
+        covers = ch.get("covers")
+        return [p for p in changed if in_scope(covers, p)] if changed is not None and covers else changed
+
+    def same_tree(ch):
         return not git or ch["fingerprint"] in (fp, fp_like(ch)) or bool({(ch["id"], fp), (ch["id"], fp_like(ch))} & restamped)
+
+    def files_fresh(ch):
+        if same_tree(ch):
+            return True
+        # With --covers, a tree on which nothing in scope changed is as good as the same tree: the check's own, or
+        # one it was restamped to.
+        return bool(ch.get("covers")) and any(
+            moved(ch, f) == [] for f in [ch["fingerprint"]] + [r["fingerprint"] for r in led["restamps"] if r["check"] == ch["id"]])
 
     def other_stale(ch):
         """Why the check is stale beyond the files: runtime, env vars, live expiry. Restamp clears none of these."""
@@ -1365,11 +1702,13 @@ def evaluate(d):
         """Not voided, and recorded against the criterion's present wording."""
         return not ch.get("void") and order[ch["id"]] >= since.get(ch["criterion"], 0)
 
-    incomplete, notyet, blocked, notes, stale = [], [], [], [], []
+    incomplete, notyet, blocked, notes, stale, every = [], [], [], [], [], []
     if not os.path.exists(os.path.join(d, "contract.md")):
         incomplete.append("no contract.md in the task folder: write it (oldhand-contract), then run `ledger.py sync`")
     elif not live:
         incomplete.append("contract.md has no live criteria: add `- AC1: ...` lines, then run `ledger.py sync`")
+    elif "route" in led and out_of_sync(d, led):
+        incomplete.append("contract.md is not what the ledger knows (%s): run `ledger.py sync`" % out_of_sync(d, led))
     rows = []
     for c in live:
         kinds = satisfying(c["proof"])
@@ -1394,6 +1733,7 @@ def evaluate(d):
             incomplete.append("%s has no %s check yet: run it and `ledger.py record` it" % (c["id"], what))
             continue
         row["counted"] = [ch["id"] for ch in counted]
+        every += counted
         for ch in counted:
             if not fresh(ch):
                 stale.append(ch["id"])
@@ -1412,7 +1752,7 @@ def evaluate(d):
             if ch["status"] == "fail":
                 notyet.append("%s fails (%s %s by %s): fix it and record a new run" % (c["id"], ch["id"], ch["kind"], ch["by"]))
             if not files_fresh(ch):
-                changed = changed_files(root, trees.get(ch["fingerprint"]), info, listings)
+                changed = moved(ch)
                 notyet.append("%s: %s was recorded on an older tree (%s, now %s%s): re-run it and record again, or "
                               "`ledger.py restamp --check %s --reason ...` if the change cannot affect it"
                               % (c["id"], ch["id"], short_fp(ch["fingerprint"]), short_fp(fp_like(ch)),
@@ -1420,6 +1760,13 @@ def evaluate(d):
             if other_stale(ch):
                 notyet.append("%s: %s is stale: %s: re-run it and record again (restamp clears file changes only)"
                               % (c["id"], ch["id"], "; ".join(other_stale(ch))))
+            if ch.get("covers"):
+                if "scoped" not in row["flags"]:
+                    row["flags"].append("scoped")
+                other = [] if same_tree(ch) else changed_files(root, trees.get(ch["fingerprint"]), info, listings) or []
+                other = [p for p in other if not in_scope(ch["covers"], p)]
+                notes.append("%s covers only %s%s" % (ch["id"], _names(ch["covers"]), "; changed outside it since: "
+                                                      + _names(other) if other else ""))
             if fresh(ch) and ch["status"] == "blocked":
                 blocked.append("%s is blocked (%s): %s" % (c["id"], ch["id"], ch["evidence"]))
         statuses = [ch["status"] for ch in counted]
@@ -1448,6 +1795,30 @@ def evaluate(d):
         notyet.append("no e2e pass recorded with --lead on the current tree: the lead re-runs the most important "
                       "acceptance scenario itself and records it with --lead")
 
+    def review_problem(ch):
+        """Why a passing review record does not count, or ""."""
+        path = evidence_path(d, root, ch["evidence"])
+        if not current(ch):
+            return "it reviewed an older wording of %s: check the change against the new one" % ch["criterion"]
+        if problem(ch):
+            return "%s is %s since it was recorded" % (ch["evidence"], problem(ch)) if problem(ch) == "changed" else \
+                "%s is %s" % (ch["evidence"], problem(ch))
+        return "" if isinstance(path, str) and os.path.isfile(path) else "its evidence is not a file"
+
+    def since_text(ch, what):
+        files = [] if same_tree(ch) else changed_files(root, trees.get(ch["fingerprint"]), info, listings)
+        return "" if files == [] else "; changed since the %s: %s" % (what, _names(files) if files else "git cannot tell")
+
+    caveats, how = [], []
+    if led["mode"] == "implement":
+        caveats, how = _route(led, since, current, review_problem, since_text, incomplete, notyet)
+    for w in led.get("waivers", []):
+        notes.append("%s waived%s: %s" % (w["what"], " by the user" if w.get("accepted_by") else "", w["reason"]))
+    typed = [ch["id"] for ch in every if not ch.get("run")]
+    if typed:
+        notes.append("%d of %d counted checks were recorded by an agent (%s), not run by ledger.py"
+                     % (len(typed), len(every), _names(typed)))
+
     for ch in led["checks"]:
         if ch.get("void"):
             notes.append("%s (%s %s) was voided and does not count: %s"
@@ -1457,7 +1828,8 @@ def evaluate(d):
                          % (ch["id"], ch["criterion"], ch["kind"]))
         elif ch["kind"] == "mutation":
             word = {"pass": "KILLED", "fail": "SURVIVED", "blocked": "ERROR"}.get(ch["status"], ch["status"])
-            notes.append("%s mutation check on %s: %s" % (ch["id"], ch["criterion"], word))
+            notes.append("%s mutation check on %s%s: %s" % (
+                ch["id"], ch["criterion"], "" if ch["criterion"] in since else " (dropped)", word))
     if not git:
         notes.append("no git here: %s is not tracked, so a check may describe an older version of the files"
                      % ("staleness" if not (pins or names is not None or any(ch.get("live") for ch in led["checks"]))
@@ -1473,12 +1845,13 @@ def evaluate(d):
         verdict = "VERIFIED"
         reasons = ["every live criterion has a passing check of its proof kind on the current tree"
                    + (" and the lead recorded an e2e pass" if led["mode"] in ("implement", "verify") else "")
-                   + "; no open high or medium findings"]
+                   + "; no open high or medium findings" + "".join("; " + x for x in how)]
     head = info["head"] if info and info["head"] != "no-head" else None
     return {"verdict": verdict, "exit": VERDICT_EXIT[verdict], "title": led["title"], "mode": led["mode"],
             "dir": d, "fingerprint": fp, "head": head,
             # True when the fingerprinted files are exactly the tree of the HEAD commit.
             "committed": bool(head and info["delta"] == {} and not info["extras"]),
+            "route": led.get("route") if led["mode"] == "implement" else None, "caveats": caveats,
             "criteria": rows, "open_findings": open_findings, "reasons": reasons, "notes": notes,
             "stale": sorted(stale, key=order.get)}
 
@@ -1495,8 +1868,15 @@ def _cut(s, n=60):
     return s if len(s) <= n else s[:n - 3] + "..."
 
 
+def verdict_words(res):
+    """The verdict, and next to VERIFIED what the run did without."""
+    caveats = "; ".join(res["caveats"]) if res["verdict"] == "VERIFIED" else ""
+    return res["verdict"] + (" (%s)" % caveats if caveats else "")
+
+
 def verdict_text(res):
-    out = ["VERDICT: %s" % res["verdict"], "Task: %s (mode %s)  %s" % (res["title"], res["mode"], res["dir"]),
+    out = ["VERDICT: %s" % verdict_words(res), "Task: %s (mode %s)  %s" % (
+               res["title"], res["mode"] + (", %s route" % res["route"] if res["route"] else ""), res["dir"]),
            "Tree: %s" % ("no git, staleness not tracked" if res["fingerprint"] == "no-git" else tree_text(res)), ""]
     if res["criteria"]:
         out.append(_table(["criterion", "proof", "counted", "status", "by", "flags"],
@@ -1525,7 +1905,8 @@ def tree_text(res):
 def status_text(d):
     d = os.path.abspath(d)
     led = load(d)
-    out = ["Task: %s (mode %s)  %s" % (led["title"], led["mode"], d), "", "Criteria:"]
+    out = ["Task: %s (mode %s%s)  %s" % (led["title"], led["mode"], ", %s route" % led["route"] if led.get("route") else "", d),
+           "", "Criteria:"]
     out.append(_table(["id", "status", "proof", "text"], [[c["id"], c["status"], c["proof"], _cut(c["text"])]
                                                          for c in led["criteria"]]) if led["criteria"] else "  none yet")
     out += ["", "Checks:"]
@@ -1539,6 +1920,12 @@ def status_text(d):
     out.append(_table(["id", "sev", "lens", "status", "where", "text"],
                       [[f["id"], f["sev"], f["lens"], f["status"] + (" (accepted by user)" if f.get("accepted_by") else ""),
                         f["where"], _cut(f["text"], 50)] for f in led["findings"]]) if led["findings"] else "  none")
+    scoped = [c for c in led["checks"] if c.get("covers")]
+    if scoped:
+        out += ["", "Covers:"] + ["  %s: %s" % (c["id"], ", ".join(c["covers"])) for c in scoped]
+    if led.get("waivers"):
+        out += ["", "Waivers:"] + ["  %s%s: %s" % (w["what"], " (accepted by user)" if w.get("accepted_by") else "", w["reason"])
+                                   for w in led["waivers"]]
     if led["restamps"]:
         out += ["", "Restamps:"] + ["  %s at %s: %s" % (r["check"], r["time"], r["reason"]) for r in led["restamps"]]
     return "\n".join(out)
@@ -1551,7 +1938,7 @@ def _cell(s):
 def report_md(d):
     res = evaluate(d)
     led = load(os.path.abspath(d))
-    out = ["### Verdict: %s" % res["verdict"], "",
+    out = ["### Verdict: %s" % _cell(verdict_words(res)), "",
            "| criterion | outcome | proof | counted checks | status | by | evidence | flags |",
            "| --- | --- | --- | --- | --- | --- | --- | --- |"]
     for r in res["criteria"]:
@@ -1585,6 +1972,10 @@ def _ran(check, tail):
 
 
 # --- command line ---
+COVERS_HELP = ("a file or folder this check depends on, from the project root; repeat for more. Changes elsewhere then "
+               "leave it fresh (default: the whole project)")
+
+
 class _Parser(argparse.ArgumentParser):
     def error(self, message):
         self.print_usage(sys.stderr)
@@ -1614,6 +2005,7 @@ def main(argv=None):
     p.add_argument("--live", action="store_true",
                    help="the check hit a real external service; it goes stale after --max-age")
     p.add_argument("--max-age", help="with --live: how long it stays fresh, for example 90m, 24h, 7d (default 24h)")
+    p.add_argument("--covers", action="append", metavar="PATH", help=COVERS_HELP)
     p = sub.add_parser("run", parents=[dir_opt], help="run a command and record its result: exit 0 is pass")
     p.add_argument("--id", required=True)
     p.add_argument("--kind", required=True, choices=RUN_KINDS)
@@ -1621,6 +2013,7 @@ def main(argv=None):
     p.add_argument("--lead", action="store_true")
     p.add_argument("--live", action="store_true", help="the command hits a real external service")
     p.add_argument("--max-age", help="with --live: how long the check stays fresh (default 24h)")
+    p.add_argument("--covers", action="append", metavar="PATH", help=COVERS_HELP)
     p.add_argument("--timeout", type=float, default=RUN_TIMEOUT, help="seconds before the command is stopped and "
                    "recorded as a fail (default %d)" % RUN_TIMEOUT)
     p.add_argument("argv", nargs=argparse.REMAINDER, metavar="-- command",
@@ -1645,6 +2038,17 @@ def main(argv=None):
     p = sub.add_parser("restamp", parents=[dir_opt], help="keep a check valid across a change that cannot affect it")
     p.add_argument("--check", required=True)
     p.add_argument("--reason", required=True)
+    p = sub.add_parser("escape", help="record on an earlier task a bug the user found after it was VERIFIED")
+    p.add_argument("--dir", required=True, help="the folder of the task that missed it")
+    p.add_argument("--where", required=True, help="the screen or file:line")
+    p.add_argument("--text", required=True, help="what the user saw")
+    p.add_argument("--missed", required=True, help="why no check caught it")
+    p = sub.add_parser("escapes", help="list the escapes of every task in this project")
+    p.add_argument("--root", help="search from this folder instead of the current one")
+    p = sub.add_parser("waive", parents=[dir_opt], help="accept a verdict without a review or a mutation check; always printed")
+    p.add_argument("--what", required=True, choices=WAIVABLE)
+    p.add_argument("--reason", required=True)
+    p.add_argument("--accepted-by", choices=["user"])
     p = sub.add_parser("void", parents=[dir_opt], help="retire a check that no longer applies; listed, never counted")
     p.add_argument("--check", required=True)
     p.add_argument("--reason", required=True)
@@ -1659,9 +2063,9 @@ def main(argv=None):
         with contextlib.suppress(AttributeError, ValueError):
             s.reconfigure(encoding="utf-8", errors="replace")
     try:
-        if a.dir:
+        if getattr(a, "dir", None):
             d = resolve_dir(a.dir)
-        elif a.command not in ("init", "where"):
+        elif a.command not in ("init", "where", "escapes"):
             d = where()
         if a.command == "init":
             excluded, warning = init(d, a.title, a.mode)
@@ -1675,18 +2079,25 @@ def main(argv=None):
             changes = sync(d)
             led = load(d)
             live = [c["id"] for c in led["criteria"] if c["status"] == "live"]
-            print("%s. %d live criteria: %s (mode %s)." % ("; ".join(changes) if changes else "no changes",
-                                                           len(live), ", ".join(live) or "none", led["mode"]))
+            print("%s. %d live criteria: %s (mode %s%s)." % (
+                "; ".join(changes) if changes else "no changes", len(live), ", ".join(live) or "none", led["mode"],
+                ", %s route" % led["route"] if led["mode"] == "implement" and "route" in led else ""))
             if any(x.startswith(("updated", "restored")) for x in changes):
                 print("Checks recorded before an update or restore no longer count for that criterion: re-run them.")
         elif a.command == "record":
-            check, warning = record(d, a.id, a.kind, a.status, a.evidence, a.by, a.cmd, a.lead, a.live, a.max_age)
+            if a.kind == "mutation":
+                raise LedgerError("a mutation result is not typed in: run mutate.py with --ledger %s --id %s, which breaks "
+                                  "the line, runs the test and records what happened" % (d, a.id))
+            not_ambiguous(project_root(d), a.covers)
+            check, warning = record(d, a.id, a.kind, a.status, a.evidence, a.by, a.cmd, a.lead, a.live, a.max_age,
+                                    covers=a.covers)
             print("%s recorded: %s %s %s%s%s (tree %s)" % (
                 check["id"], a.id, a.kind, a.status, " by the lead" if a.lead else "",
                 ", live for %s" % human(check["live"]["max_age"]) if a.live else "", short_fp(check["fingerprint"])))
             _warn(warning)
         elif a.command == "run":
-            check, warning, tail = run(d, a.id, a.kind, a.by, a.argv, a.lead, a.live, a.max_age, a.timeout)
+            not_ambiguous(project_root(d), a.covers)
+            check, warning, tail = run(d, a.id, a.kind, a.by, a.argv, a.lead, a.live, a.max_age, a.timeout, a.covers)
             print(_ran(check, tail))
             _warn(warning)
             return 0 if check["status"] == "pass" else 1
@@ -1714,6 +2125,20 @@ def main(argv=None):
             r = restamp(d, a.check, a.reason)
             print("%s restamped to tree %s." % (a.check, short_fp(r["fingerprint"])) if r
                   else "%s already matches the current tree; nothing to restamp." % a.check)
+        elif a.command == "escape":
+            f = escape_add(d, a.where, a.text, a.missed)
+            print("%s recorded on %s: it is NOT YET until `finding resolve --id %s --dir %s` says how it was fixed."
+                  % (f["id"], os.path.basename(d), f["id"], d))
+        elif a.command == "escapes":
+            found = escapes(a.root)
+            for folder, title, f in found:
+                print("%s  %s %s  %s  %s\n    %s\n    missed because: %s" % (
+                    f["time"][:10], os.path.basename(folder), f["id"], f["status"], f["where"], _cut(f["text"], 200),
+                    _cut(f.get("missed") or "not said", 200)))
+            print("%d escapes." % len(found) if found else "no escapes recorded in this project.")
+        elif a.command == "waive":
+            w = waive(d, a.what, a.reason, a.accepted_by)
+            print("%s waived%s: every verdict will say so." % (w["what"], " (accepted by user)" if w["accepted_by"] else ""))
         elif a.command == "void":
             ch = void(d, a.check, a.reason)
             print("%s (%s %s %s) voided: listed, never counted." % (ch["id"], ch["criterion"], ch["kind"], ch["status"]))

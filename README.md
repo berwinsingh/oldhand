@@ -4,7 +4,7 @@
 
 See the [website](https://berwinsingh.github.io/oldhand/), a [real example run](examples/csv-import-dupes), or [the conductor skill](skills/oldhand/SKILL.md) itself.
 
-Oldhand is eleven agent skills for Claude Code, Codex, Cursor, GitHub Copilot,
+Oldhand is ten agent skills for Claude Code, Codex, Cursor, GitHub Copilot,
 Gemini CLI and any other agent that reads `SKILL.md`. Give it a ticket or a
 plain prompt. Your agent reads the whole request, follows the real code path
 and makes the smallest change. Other agents review it and test it in the
@@ -14,7 +14,7 @@ than the code it checked.
 
 ## Install
 
-Pick one route per agent. Every route installs all eleven skills, and each one
+Pick one route per agent. Every route installs all ten skills, and each one
 below was run against this repository in a clean home folder on 2026-10-21.
 Start a new session afterwards.
 
@@ -97,6 +97,16 @@ still the entry point, and it now routes the work through the stages. If you
 ever copied the 1.x `SKILL.md` into a skills folder by hand, delete that copy so
 it does not load next to 2.0.
 
+### Upgrading from 2.2 or earlier
+
+- `oldhand-learn` is gone. `oldhand-ship` now keeps the lessons, in the report's
+  Lessons section. If you installed by copying or linking folders, delete the old
+  `oldhand-learn` folder or link; plugins remove it themselves.
+- A code change needs a mutation check before it can be VERIFIED, and a review too
+  unless it runs lean. Tasks you started before 2.3 keep the old rules.
+- QA scenarios in a browser or desktop app need a new field, `after`: what the
+  screen shows once the last action has finished.
+
 ## Use it
 
 Start the conductor and describe the work. A ticket key is optional.
@@ -114,7 +124,12 @@ Add `--lean` for one agent and no sub-agents
 (`/oldhand:oldhand --lean Fix DOCQ-123`). It keeps the criteria, a test proven to
 catch a break, its own end-to-end run and the computed verdict, and drops the
 review and QA panels. It switches back to the full route, and says why, when the
-change turns out bigger or riskier than it looked.
+change turns out bigger or riskier than it looked. Nobody but the agent that wrote
+the change reviews it, so the verdict says so: `VERIFIED (lean: no independent
+review)`. The ledger refuses lean for a change whose contract says it touches auth,
+permissions, money, data deletion, migrations, secrets, a public API, or who can
+see, export or receive personal data. A fix that only reads or cleans personal
+data, such as matching emails in an import, can stay lean.
 
 Each stage also runs on its own: replace `oldhand` with `oldhand-review`,
 `oldhand-qa`, `oldhand-rca` and so on (`/oldhand:oldhand-qa` with the Claude
@@ -151,12 +166,12 @@ The ticket is stale: use OAuth instead of API keys, and mobile is out of scope.
 
 | You ask | It runs |
 | --- | --- |
-| Build or change something | contract, trace, research, plan, build, review, qa, ship, learn |
-| Fix a bug | contract, trace, rca, plan, build, review, qa, ship, learn (and research if the fix adds something new) |
+| Build or change something | contract, trace, research, plan, build, review, qa, ship |
+| Fix a bug | contract, trace, rca, plan, build, review, qa, ship (and research if the fix adds something new) |
 | `--lean`, or a small fix (one or two files, the cause shown by a failing test) | one agent, no sub-agents: a short contract, the fix and one test proven by mutation, the lead's own review and end-to-end run, and the computed verdict ([lean.md](skills/oldhand/references/lean.md)) |
-| Why does X happen | contract, trace, rca, ship, learn |
+| Why does X happen | contract, trace, rca, ship |
 | Plan first, do not edit | contract, trace, rca (bugs) or research (new things), plan; then it stops for your go-ahead |
-| Make sure X works | contract, trace, qa, ship, learn |
+| Make sure X works | contract, trace, qa, ship |
 | Review this diff or PR | contract, review, ship |
 
 It skips itself for typos, lookups and one-line edits.
@@ -180,15 +195,18 @@ order and the first one that matches wins:
 
 | Verdict | Means |
 | --- | --- |
-| INCOMPLETE | There is no contract yet, or a criterion has no check of the kind it needs (an e2e criterion with only a unit test, or a check whose evidence file is missing, was empty, or changed after the check was recorded) |
-| NOT YET | A check failed or is stale (a file, a pinned runtime or a listed env var changed after it ran, or a live check passed its max age); a high or medium review finding is open, or deferred without your yes; or, when code was changed or checked, the lead has no end-to-end pass of its own on the current code |
+| INCOMPLETE | There is no contract yet, or a criterion has no check of the kind it needs (an e2e criterion with only a unit test, or a check whose evidence file is missing, was empty, or changed after the check was recorded); or, for a code change, there is no review (full route) or no mutation check that caught the break |
+| NOT YET | A check failed, a mutation survived, or a check is stale (a file, a pinned runtime or a listed env var changed after it ran, or a live check passed its max age); a high or medium review finding is open, or deferred without your yes; or, when code was changed or checked, the lead has no end-to-end pass of its own on the current code |
 | BLOCKED | Nothing above, but something outside the work stops a check; the report names it and what would unblock it |
-| VERIFIED | None of the above |
+| VERIFIED | None of the above. Words in brackets say what it did without: `lean: no independent review`, or a check that was waived and why |
+
+`ledger.py waive` is the only way around the review and the mutation check. Waiving
+the review takes your yes, and every verdict prints the reason.
 
 ## How it works
 
 ```
-contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn
+contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship
 ```
 
 Each stage is its own skill and writes its file into `.oldhand/<task>/` in your
@@ -206,8 +224,7 @@ accident.
 | [oldhand-build](skills/oldhand-build/SKILL.md) | Makes the change and one focused test, then breaks the fix on purpose to prove the test catches it | `build.md` |
 | [oldhand-review](skills/oldhand-review/SKILL.md) | A panel of read-only reviewers, one lens each (contract, correctness, security, simplicity, data, AI behaviour); every finding must survive an attempt to refute it | `review.md`, `review/` |
 | [oldhand-qa](skills/oldhand-qa/SKILL.md) | One agent per scenario drives the real app (browser, computer use, API or CLI): acceptance, the original failing case, regressions, wrong inputs and messy real-world input. The lead re-runs the key one | `qa/` |
-| [oldhand-ship](skills/oldhand-ship/SKILL.md) | Runs the verdict, writes the report, and publishes only what you authorised | `report.md` |
-| [oldhand-learn](skills/oldhand-learn/SKILL.md) | Writes what the next session would otherwise rediscover into your project's instruction file | `learned.md` |
+| [oldhand-ship](skills/oldhand-ship/SKILL.md) | Runs the verdict, writes the report, publishes only what you authorised, shows you the changed screens, stops what the task started, and writes what the next session would otherwise rediscover into your project's instruction file | `report.md` |
 
 ### The three scripts
 
@@ -283,6 +300,17 @@ The last three only apply when you opt in: a repo with no pin file, no
   1.27 and older, Volta and mise may still fetch a missing pinned version, as
   they would when the tests run. A runtime that cannot be read is recorded as
   unavailable, and a warning says so.
+- **Only the files that matter.** A check goes stale on any file change unless
+  you tell it what it depends on:
+  ```sh
+  ledger.py run --id AC2 --kind unit --by "lead:<model>" --covers api --covers shared/money.py -- npm test --prefix api
+  ```
+  A change outside those paths leaves the check fresh. A change inside them, or to
+  a dependency file next to or above them (`package.json`, `Cargo.lock`,
+  `Dockerfile` and the like), makes it stale. So does any change when git cannot say which files changed.
+  What a symlink points at is covered too. When covered code moved, `rerun` drops the
+  scope and says so, because the old one would never notice a change again. The verdict prints each scope and what changed outside it, so you can
+  see a scope that is too narrow. A path with no file git tracks is refused.
 - `ledger.py restamp` clears file changes only. A changed runtime, a changed
   env var or an expired live check needs the check to run again.
 
@@ -330,11 +358,37 @@ ledger.py rerun --stale
 - `record` is still there for what a command cannot decide: a review, a manual
   check, a screenshot the lead looked at.
 
+### Test environments
+
+Oldhand uses what already runs before it starts anything, then your project's own
+dev command, then the lightest thing that still proves the point. It asks once
+before it starts a container or a VM or installs a service, talks to a database on
+its port and not through `docker exec`, writes what it started in `qa/env.md`, and
+stops only that at the end. The rules are in
+[environment.md](skills/oldhand/references/environment.md).
+
+### Bugs you find after VERIFIED
+
+Tell it. The bug is recorded on the task that missed it, with why no check caught
+it, and that task is NOT YET again until the bug is fixed. `ledger.py escapes` lists
+them for the project. The benchmark's `js-invite-dialog` task started as one: a
+dialog that stayed open after a verified change.
+[bench/ESCAPES.md](bench/ESCAPES.md) says how to turn one into a task without
+copying private code.
+
+### Long work
+
+An agent re-reads the whole conversation on every turn, so in a session with five
+tasks every turn carries all five. Oldhand offers a fresh session when a task is
+done or a long one reaches a stage boundary. It writes `handoff.md` in the task
+folder and gives you the line to paste; the ledger carries the rest.
+
 ## What it will not do
 
 These sit at the top of [the conductor skill](skills/oldhand/SKILL.md) and hold
 for every stage and every agent it starts:
 
+- No container, VM or newly installed service without your yes.
 - No commit, push, pull request, tracker update, deploy or message unless your
   request asked for it, and each one is checked by its URL or id afterwards.
 - No edits in plan-only mode.
@@ -431,9 +485,11 @@ No tracker connected? Paste the ticket text, or just describe the work.
 | --- | --- |
 | The skills do not show up | Start a new session. Plugins and skill folders load at startup. |
 | Every skill shows twice | Two install routes for one agent. Remove one. |
-| A stage says the pack is only partly installed | Only some of the eleven skills are installed. Install all eleven with one of the routes above. |
+| A stage says the pack is only partly installed | Only some of the ten skills are installed. Install all ten with one of the routes above. |
 | `python3: command not found`, or a shim refuses to run it | The scripts need Python 3.8+. Tell your agent to run them with `py -3` on Windows, or with `/usr/bin/python3` (or your system Python) elsewhere. |
 | `.oldhand/` shows in `git status` | The folder's own `.gitignore` is missing (a task started before 2.0, or the file was deleted). Add `.oldhand/` to `.git/info/exclude`. |
+| A check goes stale when you edit files it has nothing to do with | Record it with `--covers <file or folder>`, once per path it depends on. |
+| INCOMPLETE: no review yet, or no mutation check was KILLED | The run skipped a stage. Run `oldhand-review`, or `mutate.py` in `oldhand-build`. For a change no test can guard (copy, styling), `ledger.py waive --what mutation --reason "..."`. |
 | A check keeps going stale | A file in the repo changes on every run (a log, a tool's state file). If git does not track it, move it under `.oldhand/` or add it to `.git/info/exclude`; if git tracks it, commit or undo that change, then re-run the check. |
 | `the evidence of C7 ... changed after the check was recorded` | The evidence file was edited or overwritten after the record (a later run wrote to the same path, or a note was added to it). Run the check again and record it; give each run its own output file, or use `ledger.py run`, which does. |
 | A check went stale though no file changed | The reason says why: a runtime version or pin file changed, a var in `.oldhand-env-names` changed or was unset in this shell, or a `--live` check passed its max age. Run the verdict in the shell the checks ran in, or re-run the check. |

@@ -9,7 +9,7 @@
   "plugins": [
     {
       "name": "oldhand",
-      "description": "A pack of 11 skills: a conductor plus contract, trace, rca, research, plan, build, review, qa, ship and learn. Each stage does one job and writes to a shared task folder; a ledger script decides when the work is verified.",
+      "description": "A pack of 10 skills: a conductor plus contract, trace, rca, research, plan, build, review, qa and ship. Each stage does one job and writes to a shared task folder; a ledger script decides when the work is verified.",
       "source": "./",
       "category": "productivity",
       "homepage": "https://berwinsingh.github.io/oldhand/"

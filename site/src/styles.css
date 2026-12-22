@@ -82,7 +82,7 @@ body { margin: 0; background: var(--ground); }
 .claim-out ul { font-family: var(--mono); font-size: clamp(0.8125rem, 1vw, 0.9375rem); line-height: 1.75; }
 .claim-out .from { grid-column: 2; }
 
-/* Ten stages: the track is tall, the picture stays put. */
+/* Nine stages: the track is tall, the picture stays put. */
 .how-track { height: 620vh; }
 .how-stick { position: sticky; top: 0; height: 100svh; display: grid; align-items: center; overflow: clip; }
 .how-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: center; position: relative; z-index: 2; width: min(100% - 2 * var(--gutter), 90rem); margin-inline: auto; }

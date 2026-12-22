@@ -19,6 +19,10 @@
    "The header shows Sign out, so the guest is signed in",
    "No console errors and no failed requests during signup"
   ],
+  "after": [
+   "The signup form is gone and no spinner or disabled button is left",
+   "After a reload the page is still /welcome with the same email"
+  ],
   "data": "email qa.s1.<current unix time>@example.test; password: any 14-character test value you make up",
   "tier": "worker"
  },

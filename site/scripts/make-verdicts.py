@@ -4,7 +4,9 @@ combination of the five shortcuts on the page, and saves what it printed.
 
     python3 site/scripts/make-verdicts.py      writes site/src/verdicts.json
 
-Each copy is a fresh git repository in a temporary folder. The checks are real
+Each copy is a fresh git repository in a temporary folder. The fix is broken on
+purpose by mutate.py and the example's own review is recorded, then the bug goes
+back in for the setting that asks for it, then the checks run. The checks are real
 commands against the real importer, run and recorded by `ledger.py run`. The
 page only looks the answers up; it computes no verdict of its own.
 """
@@ -25,6 +27,8 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 ROOT = os.path.dirname(os.path.dirname(HERE))
 EXAMPLE = os.path.join(ROOT, "examples", "csv-import-dupes")
 LEDGER = os.path.join(ROOT, "skills", "oldhand", "scripts", "ledger.py")
+MUTATE = os.path.join(ROOT, "skills", "oldhand-build", "scripts", "mutate.py")
+TEST = "python3 -m unittest tests.test_importer.WriteBatchTest.test_retry_after_failure_after_insert_stores_batch_once"
 TASK = ".oldhand/csv-import-dupes"
 FLAGS = ["bug", "messy", "finding", "lead", "edit"]
 PY = "python3 -m importer"
@@ -71,10 +75,16 @@ def one(on):
         git("apply", "-R", "-p1", "-", input=fix)
         git("add", "-A")
         git("commit", "-qm", "before the fix")
-        if "bug" not in on:
-            git("apply", "-p1", "-", input=fix)
+        git("apply", "-p1", "-", input=fix)
         led("init", "--dir", TASK, "--title", "Fix duplicate batches on CSV import retry")
         led("sync", "--dir", TASK)
+        sh([sys.executable, MUTATE, "--file", "importer/batches.py", "--find", "conn.rollback()", "--replace", "pass",
+            "--test", TEST, "--ledger", TASK, "--id", "AC1"], repo)
+        shutil.copy(os.path.join(EXAMPLE, "oldhand", "review.md"), task)
+        led("record", "--dir", TASK, "--id", "AC1", "--kind", "review", "--status", "pass", "--evidence", TASK + "/review.md",
+            "--by", "agent", "--cmd", "oldhand-review")
+        if "bug" in on:
+            git("apply", "-R", "-p1", "-", input=fix)
         for cid, line in CHECKS:
             if cid == "AC2" and "messy" in on:
                 continue

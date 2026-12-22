@@ -1,22 +1,22 @@
 {
- "recorded": "2026-12-22",
- "version": "2.2.0",
+ "recorded": "2026-12-23",
+ "version": "2.3.0",
  "python": "3.12.3",
- "ledger_sha256": "d9926bbc89b7d7ea612782174714afd154ce97759b74bca5107daed6ec3d8b8f",
+ "ledger_sha256": "a3255c99f4c7087d34757b28ce950b67f02d09c10347d0c4ae2bfb3f9f77096a",
  "results": {
   "none": {
    "verdict": "VERIFIED",
    "exit": 0,
    "reasons": [
-    "every live criterion has a passing check of its proof kind on the current tree and the lead recorded an e2e pass; no open high or medium findings"
+    "every live criterion has a passing check of its proof kind on the current tree and the lead recorded an e2e pass; no open high or medium findings; reviewed (C2); mutation KILLED (C1)"
    ]
   },
   "bug": {
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -45,12 +45,12 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -59,7 +59,7 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -67,8 +67,8 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -77,8 +77,8 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -86,14 +86,14 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
-    "AC2: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
+    "AC2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -118,11 +118,11 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -138,12 +138,12 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -152,12 +152,12 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -166,7 +166,7 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -176,7 +176,7 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -185,12 +185,12 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -198,8 +198,8 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -208,14 +208,14 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
-    "AC2: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
+    "AC2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -224,14 +224,14 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
-    "AC2: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
+    "AC2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -249,11 +249,11 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -263,11 +263,11 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -275,12 +275,12 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -290,7 +290,7 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -300,12 +300,12 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -315,12 +315,12 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
   },
@@ -328,14 +328,14 @@
    "verdict": "NOT YET",
    "exit": 1,
    "reasons": [
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "AC2 fails (C2 e2e by agent): fix it and record a new run",
-    "AC2: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R3: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
-    "R4: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "AC2 fails (C4 e2e by agent): fix it and record a new run",
+    "AC2: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R1: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R2: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R3: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
+    "R4: C8 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C8 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -345,11 +345,11 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1: C1 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1: C3 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (ad7b0a2215, now b752095448; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]
@@ -359,12 +359,12 @@
    "exit": 3,
    "reasons": [
     "AC2 has no e2e check yet: run it and `ledger.py record` it",
-    "AC1 fails (C1 e2e by agent): fix it and record a new run",
-    "AC1: C1 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C1 --reason ...` if the change cannot affect it",
-    "R1: C2 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C2 --reason ...` if the change cannot affect it",
-    "R2: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
-    "R3: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
-    "R4: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "AC1 fails (C3 e2e by agent): fix it and record a new run",
+    "AC1: C3 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C3 --reason ...` if the change cannot affect it",
+    "R1: C4 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C4 --reason ...` if the change cannot affect it",
+    "R2: C5 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C5 --reason ...` if the change cannot affect it",
+    "R3: C6 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C6 --reason ...` if the change cannot affect it",
+    "R4: C7 was recorded on an older tree (102e3d9cb5, now c734997c3f; changed: importer/cli.py): re-run it and record again, or `ledger.py restamp --check C7 --reason ...` if the change cannot affect it",
     "F1 (medium, correctness) is open at tests/test_importer.py:85: fix it, refute it, or defer it with the user's acceptance",
     "no e2e pass recorded with --lead on the current tree: the lead re-runs the most important acceptance scenario itself and records it with --lead"
    ]

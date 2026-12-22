@@ -5,7 +5,7 @@ import { createHand, SLICES } from "./engine.js";
 import { POSES } from "./poses.js";
 
 const FLAT = Array.from({ length: SLICES }, () => [0, 0, 0]);
-const TWIST = [0.5, -0.65, 0.8, -0.45, 0.6, -0.75, 0.5, -0.6, 0.7, -0.5];
+const TWIST = [0.5, -0.65, 0.8, -0.45, 0.6, -0.75, 0.5, -0.6, 0.7];
 const GAP = 0.085;
 
 const ROLE = {
@@ -30,7 +30,7 @@ export function rgb(name) {
   return [...ctx.getImageData(0, 0, 1, 1).data].slice(0, 3).map((x) => x / 255);
 }
 
-// Ten cuts: the first `locked` are closed and straight, the rest hang apart, twisted.
+// Nine cuts: the first `locked` are closed and straight, the rest hang apart, twisted.
 export function cuts(locked) {
   const open = SLICES - locked;
   return FLAT.map((_, i) => {

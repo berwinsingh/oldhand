@@ -22,6 +22,11 @@ It warns when there is no negative or no messy scenario, when an environment has
 acceptance scenario, and when more than 10 QA agents would run (offer --quick: acceptance
 and failing-case only). If scenarios.json changes, run init again.
 
+A web or native acceptance or failing-case scenario needs `after`: what the screen shows once
+the last action has finished (the dialog closed, the new row is in the list, it is still there
+after a reload). Any scenario may have `covers`, the files and folders it depends on: its
+ledger check then goes stale only when one of them changes.
+
 prompts writes qa/briefs/<id>.md from one fixed brief for every scenario that has no
 valid result yet, and prints the waves: api and cli scenarios run in parallel waves of
 --wave; web scenarios run one at a time unless --parallel-browsers (each agent has its
@@ -61,6 +66,8 @@ TIERS = ("scout", "worker", "lead")
 STATUSES = ("pass", "fail", "blocked")
 REQUIRED = ("id", "criterion", "title", "kind", "surface", "actor", "state", "entry", "steps", "expect", "data", "tier")
 QUICK_KINDS = ("acceptance", "failing-case")
+UI = ("web", "native")
+AFTER_KINDS = ("acceptance", "failing-case")
 ID_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_-]{0,40}$")
 WAVE = 5
 MANY = 10
@@ -97,7 +104,7 @@ Entry point: {entry}
 Steps:
 {steps}
 Expected (each one needs its own evidence):
-{expect}
+{expect}{after}
 Test data you may use: {data}
 === END ===
 
@@ -108,7 +115,7 @@ How to work:
 4. Do not edit code, config, test data or the environment. Do not fix anything you find. Report it.
 5. If a step fails for a reason outside the app (a network blip, a slow page), retry it at most twice, then stop.
 6. This is a {kind} scenario: {kind_hint}
-7. {surface_hint}
+7. {surface_hint}{leftovers}
 8. For every expectation, save evidence into {evidence_dir}: a screenshot when your tool can save one, otherwise the page text, response body or log lines as a .txt file. Name each file after what it shows.
 9. Note every console error and failed network request you see.
 10. Blocked is an honest result. If you cannot reach the starting state or run a step, report blocked and say exactly what stopped you.
@@ -129,6 +136,12 @@ Create {result} with your file-writing tool, containing ONLY this JSON, no markd
 }}
 pass means every expectation above held and you saved evidence for it. fail means at least one did not hold. If you cannot write files at all, print that JSON as your final reply instead.
 """
+
+
+LEFTOVERS = (" After every action that submits, saves, sends or deletes something, wait until it has finished and look at "
+             "the whole screen: did the dialog, menu or form close, did the list or page update by itself, is a spinner, a "
+             "disabled button or an old error left? Then reload and look again. If something is left open or out of date "
+             "that should not be, that is a fail, even when no expectation names it.")
 
 
 class QAError(Exception):
@@ -218,6 +231,15 @@ def validate(scenarios, criteria, bug=False):
         for k, allowed in (("kind", KINDS), ("surface", SURFACES), ("tier", TIERS)):
             if s[k] not in allowed:
                 bad.append("%s %r is not one of %s" % (k, s[k], ", ".join(allowed)))
+        after = s.get("after")
+        if after is None and s["surface"] in UI and s["kind"] in AFTER_KINDS:
+            bad.append("a %s %s scenario needs `after`: what the screen shows once the last action has finished, for "
+                       "example \"the dialog has closed and the new row is in the list\"" % (s["surface"], s["kind"]))
+        elif "after" in s and (not isinstance(after, list) or not after
+                               or not all(isinstance(x, str) and x.strip() for x in after)):
+            bad.append("after must be a non-empty list of strings")
+        if "covers" in s and (not isinstance(s["covers"], list) or not all(isinstance(x, str) and x.strip() for x in s["covers"])):
+            bad.append("covers must be a list of files or folders, from the project root")
         env = s.get("env", "local")
         if not isinstance(env, str) or not env.strip():
             bad.append('env must be a non-empty string (leave it out for "local")')
@@ -275,6 +297,12 @@ def init(d, scenarios_path=None, quick=False):
         raise QAError("%s is not valid JSON: %s" % (path, e))
     bug = os.path.exists(os.path.join(d, "rca.md"))
     errors, warnings, scen = validate(scenarios, {c["id"]: c for c in led["criteria"]}, bug)
+    root = _ledger().project_root(d)
+    for s in scen:
+        try:
+            _ledger().parse_covers(root, s.get("covers"))
+        except _ledger().LedgerError as e:
+            errors.append("%s: %s" % (s["id"], e))
     if errors:
         raise QAError("scenarios.json has problems, nothing was written:\n  - " + "\n  - ".join(errors + warnings))
     old = {}
@@ -440,6 +468,9 @@ def write_briefs(d, wave=WAVE, parallel_browsers=False, quick=False):
             surface=s["surface"], actor=s["actor"], state=s["state"], entry=s["entry"],
             steps="\n".join("  %d. %s" % (i, x) for i, x in enumerate(s["steps"], 1)),
             expect="\n".join("  - %s" % x for x in s["expect"]),
+            after="\nAfter the last action has finished, the screen shows (each one needs its own evidence too):\n"
+                  + "\n".join("  - %s" % x for x in s["after"]) if s.get("after") else "",
+            leftovers=LEFTOVERS if s["surface"] in UI else "",
             data=s["data"].strip() or "none listed. Use no data beyond what the steps name.",
             kind_hint=KIND_HINT[s["kind"]], surface_hint=SURFACE_HINT[s["surface"]],
             evidence_dir=ev_dir + os.sep, result=_result_path(d, s["id"]))
@@ -498,6 +529,7 @@ def tally(d, record=False):
     led = _ledger()
     title = led.load(d).get("title", "")
     rows, recorded, ledger_errors = [], [], []
+    covers = {s["id"]: s.get("covers") for s in state["scenarios"]}
     for s in active(state):
         prob = file_problem(d, s["id"])
         r = None if prob else _read_json(_result_path(d, s["id"]))
@@ -518,7 +550,7 @@ def tally(d, record=False):
                 continue
             try:
                 ch, _ = led.record(d, row["criterion"], "e2e", row["status"], row["result"], "qa:" + row["tier"],
-                                   cmd="qa.py scenario " + row["id"])
+                                   cmd="qa.py scenario " + row["id"], covers=covers[row["id"]])
             except led.LedgerError as e:
                 ledger_errors.append("%s: %s" % (row["id"], e))
                 continue

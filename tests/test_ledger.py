@@ -1,6 +1,7 @@
 import datetime
 import json
 import os
+import shlex
 import shutil
 import subprocess
 import sys
@@ -46,6 +47,7 @@ def tearDownModule():
 
 class Base(unittest.TestCase):
     mode = "implement"
+    route = None
     use_git = False
 
     def setUp(self):
@@ -54,6 +56,10 @@ class Base(unittest.TestCase):
             git_repo(self.root)
         self.d = os.path.join(self.root, ".oldhand", "t")
         ledger.init(self.d, "Guest signup", self.mode)
+        if self.route is None:  # as 2.2 and earlier made it: every test on this ledger shows the old rules still hold
+            led = ledger.load(self.d)
+            del led["route"]
+            ledger.save(self.d, led)
         self.contract(CONTRACT.format(mode=self.mode))
         ledger.sync(self.d)
 
@@ -1063,6 +1069,8 @@ class ContentTree(Beyond):
         with open(os.path.join(d, "ev.txt"), "w") as fh:
             fh.write("saw it\n")
         ledger.record(d, "AC1", "e2e", "pass", "ev.txt", "lead:x", cmd="c", lead=True)
+        for what in ledger.WAIVABLE:
+            ledger.waive(d, what, "not what this test is about", "user")
         res = ledger.evaluate(d)
         self.assertEqual((res["verdict"], res["head"], res["committed"]), ("VERIFIED", None, False))
         self.assertIn("no commit yet", ledger.verdict_text(res))
@@ -1531,6 +1539,487 @@ class Shape(Base):
         with self.assertRaises(ledger.LedgerError) as e:
             self.verdict()
         self.assertIn("check number 3", str(e.exception))
+
+
+class Route(Base):
+    """2.3: the verdict of an implement run cannot hide a skipped review or mutation check."""
+    route = "full"
+
+    def lean(self, touches="none"):
+        self.contract(CONTRACT.format(mode="implement  \u00b7  Route: lean") + "\nTouches: %s\n" % touches)
+        return ledger.sync(self.d)
+
+    def killed(self, status="pass", cmd="pytest x"):
+        return ledger.record(self.d, "AC1", "mutation", status, "KILLED: a.txt: 'one' -> 'two'", "mutate.py", cmd=cmd)[0]
+
+    def review(self, status="pass", ev=None, cmd="oldhand-review"):
+        return ledger.record(self.d, "AC1", "review", status, ev or self.evidence("review.md"), "lead:x", cmd=cmd)[0]
+
+    def test_a_new_ledger_is_on_the_full_route(self):
+        self.assertEqual(ledger.load(self.d)["route"], "full")
+
+    def test_full_needs_a_review_and_a_killed_mutation(self):
+        self.all_pass()
+        res = self.verdict()
+        self.assertEqual(res["verdict"], "INCOMPLETE")
+        self.assertTrue(any("no review yet" in r for r in res["reasons"]))
+        self.assertTrue(any("no mutation check was KILLED" in r for r in res["reasons"]))
+        self.killed()
+        res = self.verdict()
+        self.assertEqual((res["verdict"], len(res["reasons"])), ("INCOMPLETE", 1))
+        c = self.review()
+        res = self.verdict()
+        self.assertEqual((res["verdict"], res["caveats"]), ("VERIFIED", []))
+        self.assertIn("reviewed (%s)" % c["id"], res["reasons"][0])
+
+    def test_what_does_not_count_as_a_review(self):
+        self.all_pass()
+        self.killed()
+        self.review(ev="I read the diff and it is fine")  # not a file
+        self.assertEqual(self.verdict()["verdict"], "INCOMPLETE")
+        self.review(cmd="rca.md")  # a review-kind check of something else
+        self.assertEqual(self.verdict()["verdict"], "INCOMPLETE")
+        self.review()
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+        with open(os.path.join(self.d, "review.md"), "w") as fh:
+            fh.write("rewritten afterwards\n")
+        self.assertEqual(self.verdict()["verdict"], "INCOMPLETE")
+        self.review(status="fail")
+        self.assertEqual(self.verdict()["verdict"], "INCOMPLETE")
+        self.assertTrue(any("says fail" in r for r in self.verdict()["reasons"]))
+
+    def test_a_survived_mutation_is_not_yet(self):
+        self.all_pass()
+        self.review()
+        self.killed()
+        self.killed("fail", cmd="pytest y")
+        res = self.verdict()
+        self.assertEqual(res["verdict"], "NOT YET")
+        self.assertIn("SURVIVED", res["reasons"][0])
+        self.assertIn("ledger.py void --check", res["reasons"][0])
+        self.killed(cmd="pytest y")
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+
+    def test_another_break_or_an_error_never_hides_a_survived_one(self):
+        self.all_pass()
+        self.review()
+        self.killed("fail", cmd="mutate.py a.txt 1")
+        self.killed(cmd="mutate.py a.txt 2")
+        self.assertEqual(self.verdict()["verdict"], "NOT YET")
+        self.killed("blocked", cmd="mutate.py a.txt 1")  # ERROR
+        ledger.waive(self.d, "mutation", "hard to test")
+        self.assertEqual(self.verdict()["verdict"], "NOT YET")
+        self.killed(cmd="mutate.py a.txt 1")
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+
+    def test_a_mutation_result_cannot_be_typed(self):
+        code, _, err = cli("oldhand", "ledger", "record", "--dir", self.d, "--id", "AC1", "--kind", "mutation", "--status", "pass",
+                           "--evidence", "KILLED", "--by", "lead:x", "--cmd", "m")
+        self.assertEqual(code, ledger.ERROR_EXIT)
+        self.assertIn("run mutate.py", err)
+        self.assertEqual(ledger.load(self.d)["checks"], [])
+
+    def test_a_reworded_or_dropped_criterion_needs_both_again(self):
+        self.all_pass()
+        self.killed()
+        self.review()
+        text = CONTRACT.format(mode="implement")
+        for new in (text.replace("AC1: ", "AC1: always "), text.replace("AC1: ", "AC9: ")):
+            with self.subTest(contract=new):
+                self.contract(new)
+                ledger.sync(self.d)
+                for c in ledger.load(self.d)["criteria"]:
+                    if c["status"] == "live":
+                        self.rec(c["id"], "e2e", lead=True)
+                res = self.verdict()
+                self.assertEqual((res["verdict"], len(res["reasons"])), ("INCOMPLETE", 2), res["reasons"])
+
+    def test_the_verdict_reads_the_contract_again(self):
+        self.lean()
+        self.all_pass()
+        self.killed()
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+        text = CONTRACT.format(mode="implement  \u00b7  Route: lean") + "\nTouches: none\n"
+        for new in (text.replace("none", "auth"), text.replace("lean", "full"), text.replace("AC1: ", "AC1: always "),
+                    text + "- AC7: one more\n"):
+            with self.subTest(contract=new):
+                self.contract(new)
+                res = self.verdict()
+                self.assertEqual(res["verdict"], "INCOMPLETE")
+                self.assertTrue(any("run `ledger.py sync`" in r for r in res["reasons"]))
+        self.contract(text + "\n## Open questions\nnone\n")  # words the ledger does not keep
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+
+    def test_an_edited_review_file_is_not_a_missing_review(self):
+        self.all_pass()
+        self.killed()
+        c = self.review()
+        with open(os.path.join(self.d, "review.md"), "a") as fh:
+            fh.write("Round 2: skipped\n")
+        reasons = self.verdict()["reasons"]
+        self.assertEqual(len(reasons), 1)
+        self.assertIn("%s does not count as the review: review.md is changed since" % c["id"], reasons[0])
+
+    def test_lean_says_it_had_no_review(self):
+        self.assertIn("route full -> lean", self.lean())
+        self.all_pass()
+        self.assertEqual(self.verdict()["verdict"], "INCOMPLETE")  # the mutation check is still asked for
+        self.killed()
+        text = ledger.verdict_text(self.verdict())
+        self.assertTrue(text.startswith("VERDICT: VERIFIED (lean: no independent review)\n"), text)
+        self.assertIn("### Verdict: VERIFIED (lean: no independent review)", ledger.report_md(self.d))
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")  # --json keeps the plain word
+
+    def test_lean_is_refused_for_a_sensitive_change(self):
+        for touches in ("personal-data-access", "none, auth", "Money", "the login page", ""):
+            with self.subTest(touches=touches):
+                with self.assertRaises(ledger.LedgerError):
+                    self.lean(touches)
+                self.assertEqual(ledger.load(self.d)["route"], "full")
+        self.contract(CONTRACT.format(mode="implement") + "\nRoute: lean\n")
+        with self.assertRaises(ledger.LedgerError):
+            ledger.sync(self.d)
+
+    def test_handling_personal_data_is_not_deciding_who_gets_it(self):
+        # An import fix that matched emails went through the full route, 16 helpers for a 4-file change.
+        self.assertEqual(ledger.parse_route("Route: lean\nTouches: personal-data-access\n", "implement")[1],
+                         ["Route: lean has no independent review, and this change touches personal-data-access: "
+                          "set Route: full"])
+        for route in ("lean", "full"):  # the bare word is asked about on both routes, so nobody picks full by reflex
+            probs = ledger.parse_route("Route: %s\nTouches: money, personal-data\n" % route, "implement")[1]
+            self.assertEqual(len(probs), 1)
+            self.assertIn("who can see, export or receive personal data", probs[0])
+            self.assertIn("leave it out when the change only reads, matches or cleans it", probs[0])
+
+    def test_lean_dropped_from_the_contract_is_full_again(self):
+        self.lean()
+        self.contract(CONTRACT.format(mode="implement"))
+        self.assertIn("route lean -> full", ledger.sync(self.d))
+
+    def test_route_and_touches_on_the_source_line(self):
+        line = "Source: ENG-1  \u00b7  Mode: implement  \u00b7  Route: %s  \u00b7  Touches: %s\n"
+        self.assertEqual(ledger.parse_route(line % ("lean", "none"), "implement"), ("lean", []))
+        self.assertEqual(ledger.parse_route(line % ("full", "auth, money"), "implement"), ("full", []))
+        self.assertTrue(ledger.parse_route(line % ("quick", "none"), "implement")[1])
+        self.assertEqual(ledger.parse_route("- AC1: Route: lean is shown\n", "implement"), (None, []))
+
+    def test_waivers_are_printed_and_a_review_needs_the_user(self):
+        self.all_pass()
+        with self.assertRaises(ledger.LedgerError):
+            ledger.waive(self.d, "review", "small change")
+        with self.assertRaises(ledger.LedgerError):
+            ledger.waive(self.d, "mutation", " ")
+        ledger.waive(self.d, "mutation", "copy only")
+        self.assertEqual(self.verdict()["verdict"], "INCOMPLETE")
+        ledger.waive(self.d, "review", "user is the reviewer", "user")
+        first = ledger.verdict_text(self.verdict()).splitlines()[0]
+        self.assertEqual(first, "VERDICT: VERIFIED (review waived by the user: user is the reviewer; "
+                                "mutation check waived: copy only)")
+        self.assertIn("user is the reviewer", ledger.status_text(self.d))
+        self.rec("AC2", "integration", status="fail")
+        text = ledger.verdict_text(self.verdict())
+        self.assertTrue(text.startswith("VERDICT: NOT YET\n"))
+        self.assertIn("review waived by the user: user is the reviewer", text)
+        self.assertIn("mutation waived: copy only", text)
+
+    def test_a_waiver_never_hides_a_survived_mutation(self):
+        self.all_pass()
+        self.review()
+        self.killed("fail")
+        ledger.waive(self.d, "mutation", "hard to test")
+        self.assertEqual(self.verdict()["verdict"], "NOT YET")
+
+    def test_other_modes_are_not_asked(self):
+        self.contract(CONTRACT.format(mode="verify"))
+        ledger.sync(self.d)
+        self.all_pass()
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+
+    def test_checks_typed_by_an_agent_are_named(self):
+        self.all_pass()
+        self.assertTrue(any(n.startswith("3 of 3 counted checks were recorded by an agent") for n in self.verdict()["notes"]))
+
+
+class OldLedger(Base):
+    def test_other_text_after_route_is_only_text(self):
+        self.contract(CONTRACT.format(mode="implement") + "\nRoute: GET /api/users\nTouches: the login page\n")
+        self.assertEqual(ledger.sync(self.d), [])
+        self.assertNotIn("route", ledger.load(self.d))
+
+    def test_keeps_the_old_rules_until_the_contract_names_a_route(self):
+        self.all_pass()
+        res = self.verdict()
+        self.assertEqual((res["verdict"], res["route"]), ("VERIFIED", None))
+        self.assertIn("before 2.3", res["reasons"][0])
+        with self.assertRaises(ledger.LedgerError):
+            ledger.waive(self.d, "mutation", "x")
+        self.contract(CONTRACT.format(mode="implement") + "\nRoute: full\n")
+        self.assertIn("route not set -> full", ledger.sync(self.d))
+        self.assertEqual(self.verdict()["verdict"], "INCOMPLETE")
+
+
+class Covers(Base):
+    """2.3: a check limited to the paths it depends on is stale only when one of them changes."""
+    use_git = True
+
+    def setUp(self):
+        super().setUp()
+        for p in ("web/app.js", "web/my page/x.js", "api/main.py", "api/package.json", "package.json", "docs/n.md"):
+            self.write(p, "1\n")
+        with open(os.path.join(self.root, ".gitignore"), "w") as fh:
+            fh.write("dist/\n")
+        git(self.root, "add", "-A")
+        git(self.root, "commit", "-q", "-m", "files")
+
+    def write(self, path, text):
+        full = os.path.join(self.root, path)
+        os.makedirs(os.path.dirname(full), exist_ok=True)
+        with open(full, "w") as fh:
+            fh.write(text)
+
+    def scoped(self, *covers):
+        ledger.record(self.d, "AC1", "e2e", "pass", self.evidence(), "lead:x", cmd="AC1", lead=True, covers=covers)
+        self.rec("AC2", "integration")
+        self.rec("R1")
+
+    def stale(self):
+        return self.verdict()["stale"]
+
+    def test_a_change_elsewhere_leaves_it_fresh_and_is_named(self):
+        self.scoped("web")
+        self.write("docs/n.md", "2\n")
+        self.assertEqual(self.stale(), ["C2", "C3"])  # the checks without a scope, as before
+        res = self.verdict()
+        self.assertIn("scoped", self.row(res, "AC1")["flags"])
+        self.assertTrue(any(n == "C1 covers only web; changed outside it since: docs/n.md" for n in res["notes"]), res["notes"])
+        self.assertFalse(any("no e2e pass recorded with --lead" in r for r in res["reasons"]))
+
+    def test_a_change_inside_makes_it_stale(self):
+        self.scoped("web")
+        for change in (lambda: self.write("web/app.js", "2\n"), lambda: self.write("web/new.js", "2\n"),
+                       lambda: os.remove(os.path.join(self.root, "web/app.js"))):
+            change()
+            self.assertIn("C1", self.stale())
+            self.assertTrue(any("C1" in r and "web/" in r and "docs" not in r for r in self.verdict()["reasons"]))
+            git(self.root, "add", "-A")
+            git(self.root, "stash", "-q")
+            self.assertEqual(self.stale(), [])
+
+    def test_a_commit_on_either_side(self):
+        self.scoped("web")
+        self.write("docs/n.md", "2\n")
+        git(self.root, "commit", "-qam", "docs")
+        self.assertNotIn("C1", self.stale())
+        self.write("web/app.js", "2\n")
+        git(self.root, "commit", "-qam", "web")
+        self.assertIn("C1", self.stale())
+
+    def test_dependency_files_next_to_or_above_it_count(self):
+        self.scoped("web")
+        self.write("api/package.json", "2\n")  # a sibling package
+        self.assertNotIn("C1", self.stale())
+        self.write("package.json", "2\n")
+        self.assertIn("C1", self.stale())
+
+    def test_which_files_are_dependency_files(self):
+        for path in ("package.json", "requirements/base.txt", "requirements.txt", "gradle/libs.versions.toml", "App.csproj",
+                     "Directory.Packages.props", "mix.lock", "deno.lock", "Package.resolved", "pdm.lock", "web/Dockerfile",
+                     "dev-requirements.txt", "requirements/dev/base.txt", "gradle/wrapper/gradle-wrapper.properties"):
+            self.assertTrue(ledger.in_scope(["web/src"], path), path)
+        for path in ("api/requirements/base.txt", "api/package.json", "requirements/README.md", "webs/package.json",
+                     "docs/a.txt", "my-package.json", "web/src2/go.mod"):
+            self.assertFalse(ledger.in_scope(["web/src"], path), path)
+
+    def moved_code(self, move):
+        """A check run with a scope, then `move` takes the code out of it: a rerun drops the scope, a restamp is refused."""
+        ledger.run(self.d, "AC2", "integration", "lead:x", ["true"], covers=["web"])
+        old = ledger.load(self.d)["checks"][-1]["id"]
+        move()
+        self.assertIn(old, self.stale())
+        with self.assertRaises(ledger.LedgerError):
+            ledger.restamp(self.d, old, "only moved")
+        (_, new, warning, _), = ledger.rerun(self.d, check=old)[0]
+        self.assertNotIn("covers", new)
+        self.assertIn("covers the whole project", warning)
+        self.assertNotIn(new["id"], self.stale())
+        self.write("lib/app.js", "broken\n")
+        self.assertIn(new["id"], self.stale())
+
+    def test_code_that_moved_out_of_the_scope(self):
+        def move():
+            os.makedirs(os.path.join(self.root, "lib"))
+            os.rename(os.path.join(self.root, "web/app.js"), os.path.join(self.root, "lib/app.js"))
+        self.moved_code(move)  # web still holds another file
+
+    def test_code_that_moved_to_another_file_type(self):
+        def move():
+            os.makedirs(os.path.join(self.root, "lib"))
+            os.rename(os.path.join(self.root, "web/app.js"), os.path.join(self.root, "lib/app.ts"))
+        self.moved_code(move)
+
+    def test_code_that_moved_and_left_a_stub_behind(self):
+        def move():
+            self.write("lib/app.js", "1\n")
+            self.write("web/app.js", "export * from '../lib/app.js'\n")
+            git(self.root, "add", "-A")
+            git(self.root, "commit", "-qm", "move")
+        self.moved_code(move)
+
+    def test_other_new_files_keep_the_scope(self):
+        ledger.run(self.d, "AC2", "integration", "lead:x", ["true"], covers=["web"])
+        self.write("web/app.js", "2\n")
+        self.write("web/new.js", "2\n")
+        self.write("docs/new.md", "2\n")
+        self.write("api/main.py", "2\n")  # there before
+        self.assertEqual(ledger.rerun(self.d, stale=True)[0][0][1]["covers"], ["web"])
+
+    def test_a_covered_file_that_is_gone_is_refused(self):
+        os.remove(os.path.join(self.root, "api/main.py"))
+        with self.assertRaises(ledger.LedgerError):  # git still lists it
+            ledger.parse_covers(self.root, ["api/main.py"])
+
+    @unittest.skipIf(os.name == "nt", "symlinks")
+    def test_a_link_that_points_elsewhere_later(self):
+        link = os.path.join(self.root, "web", "lib")
+        os.symlink(os.path.join("..", "api"), link)
+        ledger.run(self.d, "AC2", "integration", "lead:x", ["true"], covers=["web"])
+        self.write("api2/main.py", "1\n")
+        git(self.root, "add", "-A")
+        os.remove(link)
+        os.symlink(os.path.join("..", "docs"), link)
+        with self.assertRaises(ledger.LedgerError):
+            ledger.restamp(self.d, "C1", "x")
+        self.assertEqual(ledger.rerun(self.d, stale=True)[0][0][1]["covers"], ["api", "docs", "web"])
+
+    @unittest.skipIf(os.name == "nt", "symlinks")
+    def test_what_a_symlink_points_at_is_covered_too(self):
+        os.symlink(os.path.join("..", "api"), os.path.join(self.root, "web", "lib"))
+        os.symlink(os.path.join("..", "..", "outside"), os.path.join(self.root, "docs", "out"))
+        for given in ("web/lib", "web"):
+            self.assertEqual(ledger.parse_covers(self.root, [given]), ["api", given])
+        self.assertEqual(ledger.parse_covers(self.root, ["docs"]), ["docs"])
+        self.assertEqual(ledger.parse_covers(self.root, ["web/lib/main.py"]), ["api", "web/lib"])
+        with self.assertRaises(ledger.LedgerError):
+            ledger.parse_covers(self.root, ["web/lib/typo.py"])
+        self.write("dist/out.js", "1\n")  # ignored
+        os.symlink(os.path.join("..", "dist"), os.path.join(self.root, "api", "dist"))
+        self.assertEqual(ledger.parse_covers(self.root, ["api"]), ["api"])
+        self.scoped("web")
+        self.write("api/main.py", "2\n")
+        self.assertIn("C1", self.stale())
+
+    def test_a_path_that_is_in_two_places_is_refused(self):
+        self.write("web/docs/n.md", "1\n")
+        here = os.path.join(self.root, "web")
+        run = ("run", "--dir", self.d, "--id", "AC2", "--kind", "unit", "--by", "x", "--covers")
+        code, _, err = cli("oldhand", "ledger", *run, "docs", "--", "true", cwd=here)
+        self.assertEqual(code, ledger.ERROR_EXIT)
+        self.assertIn("full path", err)
+        self.assertEqual(cli("oldhand", "ledger", *run, os.path.join(here, "docs"), "--", "true", cwd=here)[0], 0)
+        self.assertEqual(ledger.load(self.d)["checks"][0]["covers"], ["web/docs"])
+
+    def test_a_run_that_writes_outside_its_scope_is_not_called_stale(self):
+        warned = [ledger.run(self.d, "AC2", "unit", "x", ["echo 2 >> %s" % shlex.quote(os.path.join(self.root, p))], covers=["web"])[1]
+                  for p in ("docs/n.md", "web/app.js")]
+        self.assertIsNone(warned[0])
+        self.assertIn("already stale", warned[1])
+
+    def test_names_are_not_prefixes(self):
+        self.write("website/a.js", "1\n")
+        self.scoped("web")
+        self.write("website/a.js", "2\n")
+        self.assertNotIn("C1", self.stale())
+
+    def test_paths_it_refuses(self):
+        self.write("dist/out.js", "1\n")
+        for bad in ("wbe", "dist", ".oldhand/t", "../x", "web/*.js", "", "/etc/hosts"):
+            with self.subTest(path=bad):
+                with self.assertRaises(ledger.LedgerError):
+                    self.scoped(bad)
+        self.assertEqual(ledger.load(self.d)["checks"], [])
+
+    def test_paths_it_takes(self):
+        for given, stored in ((("web/", "./api/main.py"), ["api/main.py", "web"]), (("web/my page",), ["web/my page"]),
+                              ((os.path.join(self.root, "web"),), ["web"]), (("web", "."), None)):
+            with self.subTest(given=given):
+                self.assertEqual(ledger.parse_covers(self.root, given), stored)
+
+    def test_a_restamp_holds_for_later_changes_elsewhere(self):
+        self.scoped("web")
+        self.write("web/app.js", "// comment\n")
+        ledger.restamp(self.d, "C1", "a comment")
+        self.write("docs/n.md", "2\n")
+        self.assertNotIn("C1", self.stale())
+        self.write("web/app.js", "2\n")
+        self.assertIn("C1", self.stale())
+
+    def test_unknown_changes_make_it_stale(self):
+        self.scoped("web")
+        self.write("docs/n.md", "2\n")
+        led = ledger.load(self.d)
+        led["trees"] = {}
+        ledger.save(self.d, led)
+        self.assertIn("C1", self.stale())
+
+    def test_run_and_rerun_keep_the_scope(self):
+        check = ledger.run(self.d, "AC2", "integration", "lead:x", ["true"], covers=["web"])[0]
+        self.assertEqual(check["covers"], ["web"])
+        self.write("web/app.js", "2\n")
+        done, left = ledger.rerun(self.d, stale=True)
+        self.assertEqual(([n["covers"] for _, n, _, _ in done], left), ([["web"]], []))
+        self.write("docs/n.md", "2\n")
+        self.assertEqual(self.stale(), [])
+
+    def test_the_cli_takes_it_more_than_once(self):
+        code, out, err = cli("oldhand", "ledger", "run", "--dir", self.d, "--id", "AC2", "--kind", "unit", "--by", "x",
+                             "--covers", "web", "--covers", "api", "--", "true", cwd=self.root)
+        self.assertEqual((code, err), (0, ""), out)
+        self.assertEqual(ledger.load(self.d)["checks"][0]["covers"], ["api", "web"])
+        self.assertIn("C1: api, web", ledger.status_text(self.d))
+
+
+class Escapes(Base):
+    """2.3: a bug the user found after VERIFIED is recorded on the task that missed it."""
+    def setUp(self):
+        super().setUp()
+        self.all_pass()
+        self.new = os.path.join(self.root, ".oldhand", "fix")
+        os.utime(os.path.join(self.d, "ledger.json"), (1000, 1000))
+        ledger.init(self.new, "Fix the dialog")
+
+    def cli(self, *args):
+        return cli("oldhand", "ledger", *args, cwd=self.root)
+
+    def test_it_reopens_that_task_and_leaves_the_active_one_alone(self):
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+        code, out, err = self.cli("escape", "--dir", ".oldhand/t", "--where", "Users page", "--text",
+                                  "the invite dialog stays open", "--missed", "no scenario looked at the screen after Send")
+        self.assertEqual((code, err), (0, ""))
+        self.assertEqual(self.verdict()["verdict"], "NOT YET")
+        self.assertEqual(ledger.where(self.root), self.new)
+        code, out, _ = self.cli("escapes")
+        self.assertIn("missed because: no scenario looked at the screen after Send", out)
+        self.assertIn("1 escapes.", out)
+        self.assertEqual(self.cli("finding", "resolve", "--dir", ".oldhand/t", "--id", "F1", "--how", "fixed",
+                                  "--note", "fixed in fix")[0], 0)
+        self.assertEqual(self.verdict()["verdict"], "VERIFIED")
+        self.assertEqual(ledger.where(self.root), self.new)
+
+    def test_a_damaged_task_does_not_hide_the_others(self):
+        ledger.escape_add(self.d, "Users page", "the dialog stays open", "nobody looked")
+        os.makedirs(os.path.join(self.root, ".oldhand", "broken"))
+        with open(os.path.join(self.root, ".oldhand", "broken", "ledger.json"), "w") as fh:
+            fh.write("{")
+        code, out, err = self.cli("escapes")
+        self.assertEqual(code, 0)
+        self.assertIn("1 escapes.", out)
+        self.assertIn("skipped a task", err)
+
+    def test_it_asks_for_the_task_and_why_it_was_missed(self):
+        self.assertEqual(self.cli("escape", "--where", "x", "--text", "y", "--missed", "z")[0], ledger.ERROR_EXIT)
+        self.assertEqual(self.cli("escape", "--dir", ".oldhand/t", "--where", "x", "--text", "y", "--missed", " ")[0],
+                         ledger.ERROR_EXIT)
+        self.assertIn("no escapes", self.cli("escapes")[1])
 
 
 if __name__ == "__main__":

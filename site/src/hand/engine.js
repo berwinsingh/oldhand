@@ -1,13 +1,13 @@
 // The hand: raw WebGL2, no library. A skinned mesh, one shadow map, and a
 // fragment shader that draws it as banknote engraving: lines that hug the
 // skin, stay a constant distance apart on screen, and swell with the light.
-// It can be cut into ten slices, and it only draws frames while it moves.
+// It can be cut into nine slices, one per stage, and it only draws frames while it moves.
 import handUrl from "./hand.bin?url";
 import rig from "./rig.json";
 import { buildMesh } from "./mesh.js";
 import { POSES } from "./poses.js";
 
-export const SLICES = 10;
+export const SLICES = 9;
 const J = rig.joints.length;
 const FOV = 0.42;
 const EYE = 9;

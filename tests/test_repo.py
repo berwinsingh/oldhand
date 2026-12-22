@@ -11,9 +11,9 @@ SKILLS_DIR = os.path.join(ROOT, "skills")
 CONDUCTOR = "oldhand"
 SKILLS = [
     "oldhand", "oldhand-contract", "oldhand-trace", "oldhand-rca", "oldhand-research", "oldhand-plan",
-    "oldhand-build", "oldhand-review", "oldhand-qa", "oldhand-ship", "oldhand-learn",
+    "oldhand-build", "oldhand-review", "oldhand-qa", "oldhand-ship",
 ]
-CHAIN = "contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn"
+CHAIN = "contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship"
 ALLOWED_KEYS = {"name", "description", "license", "metadata"}
 NAME_RE = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
 BODY_LIMIT = {CONDUCTOR: 220}
@@ -179,7 +179,7 @@ def rel(path):
 # ---------- tests ----------
 
 class SkillPack(unittest.TestCase):
-    def test_exactly_the_eleven_skill_folders(self):
+    def test_exactly_the_ten_skill_folders(self):
         found = sorted(d for d in os.listdir(SKILLS_DIR)
                        if os.path.isdir(os.path.join(SKILLS_DIR, d)) and not d.startswith((".", "__")))
         self.assertEqual(found, sorted(SKILLS),
@@ -337,6 +337,12 @@ class Manifests(unittest.TestCase):
 
 
 class Hygiene(unittest.TestCase):
+    def test_nothing_points_at_the_removed_learn_stage(self):
+        bad = [rel(p) for p in self.files(True) + [os.path.join(ROOT, "CONTRIBUTING.md"), os.path.join(ROOT, "site", "index.html")]
+               + list(walk_files(os.path.join(ROOT, "site", "src"), (".js", ".jsx")))
+               if re.search(r"skills/oldhand-learn|-> learn|ship and learn|[Ee]leven (?:agent )?skills|ten stages?\b|\b11 (?:Agent )?[Ss]kills", read(p))]
+        self.assertEqual(bad, [], "oldhand-learn is part of oldhand-ship since 2.3")
+
     def files(self, include_readme):
         out = list(walk_files(SKILLS_DIR)) + [os.path.join(ROOT, m) for m in MANIFESTS]
         if include_readme:

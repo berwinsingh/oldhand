@@ -37,7 +37,7 @@ the user's message). If it is blank, use the conversation.
 Tool: `python3 "${CLAUDE_SKILL_DIR}/../oldhand/scripts/ledger.py"`, called LEDGER below; run one call
 at a time. If that variable is not expanded on your host, use this skill's own folder in its place.
 If ledger.py is not at that path, the pack is only partly installed: tell the user to install all
-11 skills and stop.
+10 skills and stop.
 
 ## Step 1: Find the task folder
 
@@ -164,4 +164,4 @@ files; <k> callers and readers; top risk: <one line>." Next: oldhand-rca for a b
 oldhand-research when something new is being built, oldhand-qa in verify mode, otherwise
 oldhand-plan.
 
-contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn
+contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship

@@ -1,0 +1,1 @@
+{"id": "js-invite-dialog", "lang": "javascript", "test": "node --test", "summary": "An invite dialog that never closes after a successful send, in a terminal app driven by typed commands", "tier": "hard"}
