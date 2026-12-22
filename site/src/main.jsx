@@ -7,9 +7,11 @@ import { themes, defaultThemeSlug } from "./astryx-themes.js";
 import { App } from "./App.jsx";
 import "./styles.css";
 
+if (new URLSearchParams(location.search).has("social-preview")) document.documentElement.classList.add("social-preview");
+
 createRoot(document.getElementById("root")).render(
   <React.StrictMode>
-    <Theme theme={themes[defaultThemeSlug]}>
+    <Theme theme={themes[defaultThemeSlug]} mode="dark">
       <App />
     </Theme>
   </React.StrictMode>,

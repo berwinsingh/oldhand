@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import test from "node:test";
 import { BENCH_RUN } from "../src/bench-run.js";
-import { benchData, columns, list, missing, pageData, section, table } from "../src/slices.js";
+import { benchData, columns, list, missing, mutationLog, pageData, section, table } from "../src/slices.js";
 
 const root = new URL("../../", import.meta.url);
 const read = (rel) => readFileSync(new URL(rel, root), "utf8");
@@ -80,4 +80,28 @@ test("the published benchmark slices", () => {
   const b = benchData(read(`bench/results/${BENCH_RUN}/runs.jsonl`), tiers);
   assert.equal(b.arms.length, 3);
   assert.ok(b.arms.every((a) => a.runs > 0 && a.tokens > 0));
+});
+
+test("the false DONE story and the run list come from the same runs", () => {
+  const b = benchData(read(`bench/results/${BENCH_RUN}/runs.jsonl`), {});
+  assert.equal(b.list.length, b.runs);
+  assert.equal(b.list.filter((r) => r.falseDone).length, b.falseDone.length);
+  assert.equal(b.story.task, b.falseDone[0].task);
+  assert.equal(b.story.total, `${b.story.failed.length} failed`);
+});
+
+test("mutationLog keeps the whole test output, long rulers included", () => {
+  const log = mutationLog(read("examples/csv-import-dupes/oldhand/build/mutation.txt"));
+  assert.ok(log.output.includes("AssertionError: 4 != 2"));
+  assert.equal(log.output.at(-1), "FAILED (failures=1)");
+  assert.match(log.verdict[0], /^KILLED: the test command failed/);
+});
+
+test("the recorded verdicts cover all 32 settings and one is VERIFIED", () => {
+  const { results } = JSON.parse(read("site/src/verdicts.json"));
+  const names = ["bug", "messy", "finding", "lead", "edit"];
+  const keys = Array.from({ length: 32 }, (_, i) => names.filter((_, k) => i & (1 << k)).join("+") || "none");
+  assert.deepEqual(Object.keys(results).sort(), keys.sort());
+  assert.deepEqual(keys.filter((k) => results[k].verdict === "VERIFIED"), ["none"]);
+  assert.ok(Object.values(results).every((r) => r.reasons.length));
 });
