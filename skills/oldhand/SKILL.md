@@ -94,7 +94,7 @@ Pick the mode and the stages from what was asked:
 | plan-only: "plan first", "do not edit" | plan-only | contract, trace, rca (bugs), research (new things), plan, then stop |
 | verify: "make sure X works", "QA this" | verify | contract, trace, qa, ship |
 | review-only: "review this diff or PR" | investigate | contract, review, ship |
-| lean: `--lean`, "quick", "no sub-agents"; or small (one or two files, the cause shown by a failing test) | implement | read `references/lean.md` now and run its five steps: `Route: lean` in the contract, no sub-agents, a test proven by mutate.py, your own e2e records, LEDGER verdict. Never for a change that touches auth, permissions, money, personal data, data deletion, migrations, secrets or a public API |
+| lean: `--lean`, "quick", "no sub-agents"; or small (one or two files, the cause shown by a failing test) | implement | read `references/lean.md` now and run its five steps: `Route: lean` in the contract, no sub-agents, a test proven by mutate.py, your own e2e records, LEDGER verdict. Never for a change that touches auth, permissions, money, data deletion, migrations, secrets, a public API, or who can see, export or receive personal data |
 
 `rca` runs only for bugs, incidents and "why" questions; `research` only when something new is built or added. Review-only criteria use `(proof: review)`.
 

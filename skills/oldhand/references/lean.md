@@ -16,8 +16,9 @@ Switch to the full route, and say so in one line (`Switching to the full route: 
 when any of these shows up: the change needs more than three files; the cause is
 still unclear after reading the code path the request names and its callers; a
 criterion can only be proved in a browser or on a desktop; or the change touches
-auth, permissions, money, personal data, data deletion, migrations, secrets or a public
-API. `LEDGER sync` refuses `Route: lean` for those. Switching is one edit, `Route: full` in the
+auth, permissions, money, data deletion, migrations, secrets, a public API, or who can see,
+export or receive personal data. `LEDGER sync` refuses `Route: lean` for those. A fix that only
+reads, matches or cleans personal data, such as emails in an import, can stay lean. Switching is one edit, `Route: full` in the
 contract, then `LEDGER sync`.
 
 ## Steps

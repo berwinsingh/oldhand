@@ -1671,7 +1671,7 @@ class Route(Base):
         self.assertEqual(self.verdict()["verdict"], "VERIFIED")  # --json keeps the plain word
 
     def test_lean_is_refused_for_a_sensitive_change(self):
-        for touches in ("personal-data", "none, auth", "Money", "the login page", ""):
+        for touches in ("personal-data-access", "none, auth", "Money", "the login page", ""):
             with self.subTest(touches=touches):
                 with self.assertRaises(ledger.LedgerError):
                     self.lean(touches)
@@ -1679,6 +1679,17 @@ class Route(Base):
         self.contract(CONTRACT.format(mode="implement") + "\nRoute: lean\n")
         with self.assertRaises(ledger.LedgerError):
             ledger.sync(self.d)
+
+    def test_handling_personal_data_is_not_deciding_who_gets_it(self):
+        # An import fix that matched emails went through the full route, 16 helpers for a 4-file change.
+        self.assertEqual(ledger.parse_route("Route: lean\nTouches: personal-data-access\n", "implement")[1],
+                         ["Route: lean has no independent review, and this change touches personal-data-access: "
+                          "set Route: full"])
+        for route in ("lean", "full"):  # the bare word is asked about on both routes, so nobody picks full by reflex
+            probs = ledger.parse_route("Route: %s\nTouches: money, personal-data\n" % route, "implement")[1]
+            self.assertEqual(len(probs), 1)
+            self.assertIn("who can see, export or receive personal data", probs[0])
+            self.assertIn("leave it out when the change only reads, matches or cleans it", probs[0])
 
     def test_lean_dropped_from_the_contract_is_full_again(self):
         self.lean()

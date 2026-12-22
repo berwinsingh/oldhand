@@ -125,7 +125,7 @@ Write `.oldhand/<task>/contract.md` in exactly this shape:
 # <task title>
 
 Source: <ticket URL or key | "prompt" | doc path>  ·  Mode: <implement | plan-only | investigate | verify>  ·  Route: <full | lean>
-Touches: <none, or any of auth, permissions, money, personal-data, data-deletion, migrations, secrets, public-api>
+Touches: <none, or any of auth, permissions, money, personal-data-access (who can see, export or receive it), data-deletion, migrations, secrets, public-api>
 
 ## Problem / expected behaviour
 <current behaviour, expected behaviour, the concrete failing case if there is one>

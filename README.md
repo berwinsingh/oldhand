@@ -127,7 +127,9 @@ review and QA panels. It switches back to the full route, and says why, when the
 change turns out bigger or riskier than it looked. Nobody but the agent that wrote
 the change reviews it, so the verdict says so: `VERIFIED (lean: no independent
 review)`. The ledger refuses lean for a change whose contract says it touches auth,
-permissions, money, personal data, data deletion, migrations, secrets or a public API.
+permissions, money, data deletion, migrations, secrets, a public API, or who can
+see, export or receive personal data. A fix that only reads or cleans personal
+data, such as matching emails in an import, can stay lean.
 
 Each stage also runs on its own: replace `oldhand` with `oldhand-review`,
 `oldhand-qa`, `oldhand-rca` and so on (`/oldhand:oldhand-qa` with the Claude

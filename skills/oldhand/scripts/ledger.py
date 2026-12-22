@@ -144,8 +144,10 @@ except ImportError:  # Windows
 MODES = ("implement", "plan-only", "investigate", "verify")
 ROUTES = ("full", "lean")
 # What a lean run may not touch: these changes need a reviewer who did not write them. The contract's Touches line
-# names them.
-SENSITIVE = ("auth", "permissions", "money", "personal-data", "data-deletion", "migrations", "secrets", "public-api")
+# names them. Personal data counts when the change decides who gets it, not when a fix only reads or cleans it: most
+# small fixes in a business app touch a name or an email.
+SENSITIVE = ("auth", "permissions", "money", "personal-data-access", "data-deletion", "migrations", "secrets",
+             "public-api")
 WAIVABLE = ("review", "mutation")
 REVIEW_CMD = "oldhand-review"  # the --cmd oldhand-review records its result with
 KINDS = ("e2e", "integration", "unit", "mutation", "review", "manual")
@@ -897,6 +899,10 @@ def parse_route(text, mode):
     m = TOUCHES_LINE.search(text)
     touches = [t for t in re.split(r"[,\s]+", m.group(1).lower()) if t] if m else []
     unknown = [t for t in touches if t != "none" and t not in SENSITIVE]
+    if "personal-data" in unknown:
+        return route, ["Touches personal-data: write personal-data-access when the change affects who can see, export or "
+                       "receive personal data (masking and encryption count); leave it out when the change only reads, "
+                       "matches or cleans it"]
     if unknown:
         return route, ["Touches %s: use none, or any of %s" % (", ".join(unknown), ", ".join(SENSITIVE))]
     if route == "lean" and mode == "implement":
