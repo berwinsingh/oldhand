@@ -21,58 +21,58 @@ export const oldhandTheme = {
   tokens: {
     "--font-size-4xs": "0.375rem",
     "--font-size-3xs": "0.4375rem",
-    "--font-size-2xs": "0.5rem",
+    "--font-size-2xs": "0.5625rem",
     "--font-size-xs": "0.625rem",
-    "--font-size-sm": "0.75rem",
-    "--font-size-base": "0.875rem",
-    "--font-size-lg": "1.125rem",
-    "--font-size-xl": "1.5rem",
-    "--font-size-2xl": "1.9375rem",
-    "--font-size-3xl": "2.5rem",
-    "--font-size-4xl": "3.25rem",
-    "--font-size-5xl": "4.25rem",
+    "--font-size-sm": "0.8125rem",
+    "--font-size-base": "0.9375rem",
+    "--font-size-lg": "1.25rem",
+    "--font-size-xl": "1.5625rem",
+    "--font-size-2xl": "2.0625rem",
+    "--font-size-3xl": "2.6875rem",
+    "--font-size-4xl": "3.5rem",
+    "--font-size-5xl": "4.5rem",
     "--text-heading-1-size": "var(--font-size-2xl)",
     "--text-heading-1-weight": "600",
-    "--text-heading-1-leading": "1.4194",
+    "--text-heading-1-leading": "1.2121",
     "--text-heading-2-size": "var(--font-size-xl)",
     "--text-heading-2-weight": "600",
-    "--text-heading-2-leading": "1.3333",
+    "--text-heading-2-leading": "1.44",
     "--text-heading-3-size": "var(--font-size-lg)",
     "--text-heading-3-weight": "600",
-    "--text-heading-3-leading": "1.5556",
+    "--text-heading-3-leading": "1.4",
     "--text-heading-4-size": "var(--font-size-base)",
     "--text-heading-4-weight": "600",
-    "--text-heading-4-leading": "1.4286",
+    "--text-heading-4-leading": "1.6",
     "--text-heading-5-size": "var(--font-size-sm)",
     "--text-heading-5-weight": "600",
-    "--text-heading-5-leading": "1.4545",
+    "--text-heading-5-leading": "1.6667",
     "--text-heading-6-size": "var(--font-size-xs)",
     "--text-heading-6-weight": "600",
-    "--text-heading-6-leading": "1.5",
+    "--text-heading-6-leading": "1.7778",
     "--text-body-size": "var(--font-size-base)",
     "--text-body-weight": "var(--font-weight-normal)",
-    "--text-body-leading": "1.4286",
+    "--text-body-leading": "1.6",
     "--text-large-size": "var(--font-size-lg)",
     "--text-large-weight": "var(--font-weight-semibold)",
-    "--text-large-leading": "1.5556",
+    "--text-large-leading": "1.4",
     "--text-label-size": "var(--font-size-base)",
     "--text-label-weight": "var(--font-weight-medium)",
-    "--text-label-leading": "1.4286",
+    "--text-label-leading": "1.6",
     "--text-code-size": "var(--font-size-base)",
     "--text-code-weight": "var(--font-weight-normal)",
-    "--text-code-leading": "1.4286",
+    "--text-code-leading": "1.6",
     "--text-supporting-size": "var(--font-size-sm)",
     "--text-supporting-weight": "var(--font-weight-normal)",
-    "--text-supporting-leading": "1.4545",
+    "--text-supporting-leading": "1.6667",
     "--text-display-1-size": "var(--font-size-5xl)",
     "--text-display-1-weight": "600",
-    "--text-display-1-leading": "1.2353",
+    "--text-display-1-leading": "1.2778",
     "--text-display-2-size": "var(--font-size-4xl)",
     "--text-display-2-weight": "600",
-    "--text-display-2-leading": "1.2308",
+    "--text-display-2-leading": "1.2857",
     "--text-display-3-size": "var(--font-size-3xl)",
     "--text-display-3-weight": "600",
-    "--text-display-3-leading": "1.3",
+    "--text-display-3-leading": "1.2093",
     "--duration-fast-min": "95ms",
     "--duration-fast": "125ms",
     "--duration-fast-max": "165ms",
@@ -92,8 +92,8 @@ export const oldhandTheme = {
     "--_astryx-pre-tempo-duration-slow": "700ms",
     "--_astryx-pre-tempo-duration-slow-max": "935ms",
     "--_astryx-motion-tempo": "1",
-    "--font-family-body": "\"IBM Plex Sans\", system-ui, sans-serif",
-    "--font-family-heading": "\"Instrument Serif\", Georgia, serif",
+    "--font-family-body": "\"Schibsted Grotesk\", system-ui, sans-serif",
+    "--font-family-heading": "Anybody, system-ui, sans-serif",
     "--font-family-code": "\"IBM Plex Mono\", ui-monospace, monospace",
     "--color-syntax-keyword": "light-dark(#6b187c, #efa8ff)",
     "--color-syntax-string": "light-dark(#0b5615, #a4d6a3)",
@@ -108,57 +108,57 @@ export const oldhandTheme = {
     "--color-syntax-attribute": "light-dark(#584400, #eec448)",
     "--color-syntax-property": "light-dark(#005348, #90d7c8)",
     "--color-syntax-punctuation": "light-dark(#525252, #b9b9b9)",
-    "--color-syntax-background": "light-dark(#fbf9f4, #070503)",
+    "--color-syntax-background": "light-dark(#f6f4e3, #001610)",
     "--color-syntax-added": "color-mix(in srgb, var(--color-success-muted) 25%, transparent)",
     "--color-syntax-removed": "color-mix(in srgb, var(--color-error-muted) 25%, transparent)",
     "--color-syntax-diff-header": "transparent",
     "--color-syntax-added-marker": "var(--color-syntax-punctuation)",
     "--color-syntax-removed-marker": "var(--color-syntax-punctuation)",
-    "--color-background-surface": "light-dark(#FBF9F4, #1A1814)",
-    "--color-background-body": "light-dark(#F3EFE6, #11100D)",
-    "--color-background-card": "light-dark(#FBF9F4, #1A1814)",
-    "--color-background-popover": "light-dark(#fbf9f4, #11100d)",
-    "--color-background-muted": "light-dark(#f3efe6, #11100d)",
-    "--color-accent": "light-dark(#d4410f, #d4410f)",
-    "--color-accent-muted": "light-dark(#ecccc3, #821c00)",
+    "--color-background-surface": "light-dark(#F6F4E3, #102C25)",
+    "--color-background-body": "light-dark(#EDEAD1, #0B1F1A)",
+    "--color-background-card": "light-dark(#F6F4E3, #102C25)",
+    "--color-background-popover": "light-dark(#f6f4e3, #04211a)",
+    "--color-background-muted": "light-dark(#edead1, #04211a)",
+    "--color-accent": "light-dark(#ff4a1f, #ff4a1f)",
+    "--color-accent-muted": "light-dark(#eeccc3, #831700)",
     "--color-neutral": "light-dark(#0000000F, #ffffff1A)",
     "--color-overlay": "light-dark(#00000080, #000000CC)",
     "--color-overlay-hover": "light-dark(#0000000d, #ffffff0d)",
     "--color-overlay-pressed": "light-dark(#0000001a, #ffffff1a)",
-    "--color-text-primary": "light-dark(#17150F, #EDE7DA)",
-    "--color-text-secondary": "light-dark(#4d453b, #a49a90)",
-    "--color-text-disabled": "light-dark(#968c80, #574f45)",
-    "--color-text-accent": "light-dark(#962500, #ff9a7e)",
+    "--color-text-primary": "light-dark(#0B1F1A, #EDEAD1)",
+    "--color-text-secondary": "light-dark(#384c40, #8da295)",
+    "--color-text-disabled": "light-dark(#7b9585, #43564a)",
+    "--color-text-accent": "light-dark(#ac2100, #ff9c84)",
     "--color-on-dark": "light-dark(#ffffff, #ffffff)",
-    "--color-on-light": "light-dark(#14100c, #13100d)",
-    "--color-on-accent": "light-dark(#ffffff, #ffffff)",
-    "--color-on-success": "light-dark(#ffffff, #ffffff)",
-    "--color-on-error": "light-dark(#ffffff, #ffffff)",
+    "--color-on-light": "light-dark(#0b130e, #0c130f)",
+    "--color-on-accent": "light-dark(#0b130e, #0c130f)",
+    "--color-on-success": "light-dark(#0b130e, #0c130f)",
+    "--color-on-error": "light-dark(#0b130e, #0c130f)",
     "--color-on-warning": "#111111",
     "--color-info": "light-dark(#0074e2, #6d9cfe)",
     "--color-info-muted": "light-dark(#b9d7ff, #88bcff3D)",
     "--color-on-info": "light-dark(#ffffff, #111111)",
     "--color-text-info": "light-dark(#0067ce, #a1caff)",
-    "--color-text-success": "light-dark(#525e25, #a5b376)",
+    "--color-text-success": "light-dark(#2e6018, #9fc692)",
     "--color-text-warning": "light-dark(#836700, #eec448)",
-    "--color-text-error": "light-dark(#982604, #ff9a7f)",
+    "--color-text-error": "light-dark(#ac2100, #ff9c84)",
     "--color-on-info-muted": "light-dark(#003978, #a1caff)",
-    "--color-on-success-muted": "light-dark(#38420e, #c1cd9d)",
+    "--color-on-success-muted": "light-dark(#1a4703, #b1d2a6)",
     "--color-on-warning-muted": "light-dark(#4b3900, #eec448)",
-    "--color-on-error-muted": "light-dark(#6f1700, #f5b5a3)",
-    "--color-icon-accent": "light-dark(#962500, #ff9a7e)",
+    "--color-on-error-muted": "light-dark(#701100, #fab3a2)",
+    "--color-icon-accent": "light-dark(#ac2100, #ff9c84)",
     "--color-icon-primary": "light-dark(#000000, #ffffff)",
-    "--color-icon-secondary": "light-dark(#6e6559, #a49a90)",
-    "--color-icon-disabled": "light-dark(#968c80, #574f45)",
-    "--color-success": "light-dark(#5e6b2c, #5e6b2c)",
+    "--color-icon-secondary": "light-dark(#536e5e, #8da295)",
+    "--color-icon-disabled": "light-dark(#7b9585, #43564a)",
+    "--color-success": "light-dark(#5c8f4a, #5c8f4a)",
     "--color-warning": "#ffce2f",
-    "--color-error": "light-dark(#c2380c, #c2380c)",
-    "--color-success-muted": "light-dark(#cfdbab, #b3c0893d)",
-    "--color-error-muted": "light-dark(#ecccc4, #ff9a7f3d)",
+    "--color-error": "light-dark(#ff4a1f, #ff4a1f)",
+    "--color-success-muted": "light-dark(#bfe0b4, #9fc6923d)",
+    "--color-error-muted": "light-dark(#eeccc3, #ff9c843d)",
     "--color-warning-muted": "light-dark(#fae19e, #e2b6233D)",
     "--color-border": "light-dark(#00000014, #ffffff1a)",
-    "--color-border-emphasized": "light-dark(#d8d4cf, #574f45)",
-    "--color-skeleton": "light-dark(#d0cec9, #44423d)",
+    "--color-border-emphasized": "light-dark(#cfd6d2, #43564a)",
+    "--color-skeleton": "light-dark(#cbc9b9, #3d5951)",
     "--color-shadow": "light-dark(#0000001A, #0000004D)",
     "--color-tint-hover": "light-dark(#000000, #ffffff)",
     "--color-background-red": "light-dark(#ffc4be, #5b2b28)",
@@ -202,10 +202,10 @@ export const oldhandTheme = {
     "--color-icon-gray": "light-dark(#474747, #9e9e9e)",
     "--color-text-gray": "light-dark(#1b1b1b, #d4d4d4)",
     "--radius-none": "0px",
-    "--radius-inner": "5px",
-    "--radius-element": "8px",
-    "--radius-container": "10px",
-    "--radius-page": "22px",
+    "--radius-inner": "0px",
+    "--radius-element": "0px",
+    "--radius-container": "0px",
+    "--radius-page": "0px",
     "--radius-chat": "var(--radius-container)",
     "--radius-full": "9999px",
     "--shadow-low": "0 2px 4px light-dark(oklch(0 0 0 / 5%), oklch(0 0 0 / 25%)), 0 4px 8px light-dark(oklch(0 0 0 / 10%), oklch(0 0 0 / 40%)), inset 0 0 0 1px light-dark(transparent, oklch(1 0 0 / 8%))",
@@ -216,12 +216,12 @@ export const oldhandTheme = {
     "--shadow-inset-success": "inset 0px 0px 0px 2px #2f7d334D",
     "--shadow-inset-warning": "inset 0px 0px 0px 2px #f8d36a4D",
     "--shadow-inset-error": "inset 0px 0px 0px 2px #de47454D",
-    "--color-background-inverted": "light-dark(#1f1b15, #f2f0ef)",
-    "--focus-outline-color": "light-dark(#d4410f, #d4410f)",
-    "--color-icon-success": "light-dark(#525e25, #a5b376)",
-    "--color-border-success": "light-dark(#c0ce95, #97a663)",
-    "--color-icon-error": "light-dark(#982604, #ff9a7f)",
-    "--color-border-error": "light-dark(#e8bbae, #ec795a)"
+    "--color-background-inverted": "light-dark(#131f18, #eff1f0)",
+    "--focus-outline-color": "light-dark(#ef3903, #ff4a1f)",
+    "--color-icon-success": "light-dark(#2e6018, #9fc692)",
+    "--color-border-success": "light-dark(#add4a0, #7baa6a)",
+    "--color-icon-error": "light-dark(#ac2100, #ff9c84)",
+    "--color-border-error": "light-dark(#ecbaad, #ff6b4a)"
   },
   localTokens: {
     "--astryx-theme-neutral-color-status-fill-accent": "light-dark(#0074e2, #6d9cfe)"
@@ -331,22 +331,22 @@ export const oldhandTheme = {
     },
     "item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#4d453b, #cac6c0)"
+        "--color-text-secondary": "light-dark(#384c40, #c0c9c4)"
       }
     },
     "tree-list-item": {
       "selected": {
-        "--color-text-secondary": "light-dark(#4d453b, #cac6c0)"
+        "--color-text-secondary": "light-dark(#384c40, #c0c9c4)"
       }
     },
     "file-input": {
       "mode:dropzone": {
-        "--color-text-secondary": "light-dark(#4d453b, #cac6c0)"
+        "--color-text-secondary": "light-dark(#384c40, #c0c9c4)"
       }
     },
     "citation": {
       "variant:number": {
-        "--color-text-secondary": "light-dark(#4d453b, #cac6c0)"
+        "--color-text-secondary": "light-dark(#384c40, #c0c9c4)"
       }
     },
     "button": {
@@ -408,7 +408,7 @@ export const oldhandTheme = {
     },
     "segmented-control-item": {
       "base": {
-        "--color-text-secondary": "light-dark(#4d453b, #cac6c0)"
+        "--color-text-secondary": "light-dark(#384c40, #c0c9c4)"
       },
       "size:sm": {
         "height": "calc(var(--size-element-sm) - 8px)"
@@ -450,31 +450,31 @@ export const oldhandTheme = {
         "boxShadow": "none"
       },
       "variant:blue": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:cyan": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:green": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:orange": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:pink": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:purple": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:red": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:teal": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       },
       "variant:yellow": {
-        "--color-text-secondary": "light-dark(#4d453b, #beb8b1)"
+        "--color-text-secondary": "light-dark(#384c40, #b0bcb5)"
       }
     },
     "section": {
@@ -585,16 +585,16 @@ export const oldhandTheme = {
   __axes: {
     "typography": {
       "scale": {
-        "base": 14,
+        "base": 15,
         "ratio": 1.3
       },
       "body": {
-        "family": "IBM Plex Sans",
+        "family": "Schibsted Grotesk",
         "fallbacks": "system-ui, sans-serif"
       },
       "heading": {
-        "family": "Instrument Serif",
-        "fallbacks": "Georgia, serif",
+        "family": "Anybody",
+        "fallbacks": "system-ui, sans-serif",
         "weights": {
           "1": "600",
           "2": "600",

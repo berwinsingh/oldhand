@@ -5,18 +5,18 @@
     {
       "id": "accent",
       "name": "Accent",
-      "seed": "#d4410f",
+      "seed": "#ff4a1f",
       "anchors": [
         {
           "mode": "light",
-          "stop": 50,
-          "color": "#d4410f",
+          "stop": 60,
+          "color": "#ff4a1f",
           "policy": "exact"
         },
         {
           "mode": "dark",
-          "stop": 50,
-          "color": "#d4410f",
+          "stop": 60,
+          "color": "#ff4a1f",
           "policy": "exact"
         }
       ]
@@ -24,19 +24,19 @@
     {
       "id": "neutral",
       "name": "Neutral",
-      "seed": "#7a7064",
+      "seed": "#5e7a6a",
       "kind": "neutral",
       "anchors": [
         {
           "mode": "light",
           "stop": 50,
-          "color": "#7a7064",
+          "color": "#5e7a6a",
           "policy": "exact"
         },
         {
           "mode": "dark",
           "stop": 50,
-          "color": "#7a7064",
+          "color": "#5e7a6a",
           "policy": "exact"
         }
       ]
@@ -44,18 +44,18 @@
     {
       "id": "success",
       "name": "Success",
-      "seed": "#5e6b2c",
+      "seed": "#5c8f4a",
       "anchors": [
         {
           "mode": "light",
-          "stop": 40,
-          "color": "#5e6b2c",
+          "stop": 55,
+          "color": "#5c8f4a",
           "policy": "exact"
         },
         {
           "mode": "dark",
-          "stop": 40,
-          "color": "#5e6b2c",
+          "stop": 55,
+          "color": "#5c8f4a",
           "policy": "exact"
         }
       ]
@@ -63,18 +63,18 @@
     {
       "id": "danger",
       "name": "Danger",
-      "seed": "#c2380c",
+      "seed": "#ff4a1f",
       "anchors": [
         {
           "mode": "light",
-          "stop": 45,
-          "color": "#c2380c",
+          "stop": 60,
+          "color": "#ff4a1f",
           "policy": "exact"
         },
         {
           "mode": "dark",
-          "stop": 45,
-          "color": "#c2380c",
+          "stop": 60,
+          "color": "#ff4a1f",
           "policy": "exact"
         }
       ]

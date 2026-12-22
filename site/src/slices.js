@@ -110,6 +110,27 @@ export const BENCH_ARMS = [
   ["auto", "/oldhand"],
 ];
 
+// The false DONE in its own words: the agent's first claim, its last line, and
+// what the hidden check printed.
+function story(run) {
+  if (!run?.check_output || !run.final_message) return null;
+  const lines = run.check_output.trim().split("\n");
+  return {
+    task: run.task,
+    claim: run.final_message.split(":")[0],
+    result: run.final_message.trim().split("\n").pop(),
+    failed: lines.filter((l) => l.startsWith("FAIL")).map((l) => l.replace(/ {2,}.*$/, "")),
+    total: lines[lines.length - 1],
+  };
+}
+
+// The recorded mutation run: the test output, then what mutate.py said.
+export function mutationLog(text) {
+  // The log's own markers are "--- last 14 lines..." and a bare "---"; unittest's long rulers are output.
+  const [, output = "", tail = ""] = text.split(/^---(?: .*)?$/m);
+  return { output: output.trim().split("\n"), verdict: tail.trim().split("\n") };
+}
+
 export function benchData(runsText, tiers) {
   const runs = runsText.split("\n").filter((l) => l.trim()).map((l) => JSON.parse(l));
   const median = (xs) => {
@@ -138,6 +159,8 @@ export function benchData(runsText, tiers) {
     hard: tasks.filter((t) => tiers[t] === "hard").length,
     totalCost: runs.reduce((n, r) => n + (r.cost_usd || 0), 0),
     falseDone: runs.filter((r) => r.false_done).map((r) => ({ task: r.task, arm: r.arm })),
+    list: runs.map((r) => ({ task: r.task, arm: r.arm, pass: r.hidden_check === "pass", falseDone: Boolean(r.false_done), tokens: r.tokens, cost: r.cost_usd || 0, minutes: r.minutes })),
+    story: story(runs.find((r) => r.false_done)),
     arms,
   };
 }
