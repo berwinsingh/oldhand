@@ -35,7 +35,7 @@ cheap probes, names the whole class, and lets sub-agents try to break it before 
 Tool: `python3 "${CLAUDE_SKILL_DIR}/../oldhand/scripts/ledger.py"`, called LEDGER below; run one call
 at a time. If that variable is not expanded on your host, use this skill's own folder in its place.
 If ledger.py is not at that path, the pack is only partly installed: tell the user to install all
-11 skills and stop.
+10 skills and stop.
 
 ## Step 1: Find the task folder and pin the symptom
 
@@ -175,4 +175,4 @@ Exit: every objection is answered, and every claim is labelled observed, traced 
 (<confidence>); <n> sibling sites; baseline failed <a>/<b>, regression <c>/<d>." Next: oldhand-plan,
 or oldhand-research first if the fix needs something new. Investigate mode: oldhand-ship.
 
-contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn
+contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship

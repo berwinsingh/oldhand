@@ -4,10 +4,10 @@ Questions and ideas belong in [Discussions](https://github.com/berwinsingh/oldha
 
 ## How the pack is laid out
 
-Oldhand is a pack of 11 skills under `skills/`: the `oldhand` conductor plus one skill per stage of the chain.
+Oldhand is a pack of 10 skills under `skills/`: the `oldhand` conductor plus one skill per stage of the chain.
 
 ```
-contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn
+contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship
 ```
 
 Each skill does one job, reads and writes the shared `.oldhand/<task>/` folder, and runs on its own. Verdicts come from the stdlib scripts (`skills/oldhand/scripts/ledger.py`, `skills/oldhand-qa/scripts/qa.py`, `skills/oldhand-build/scripts/mutate.py`), never from the model.

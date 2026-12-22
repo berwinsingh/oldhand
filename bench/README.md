@@ -99,3 +99,9 @@ runs went ahead without their instructions, so the comparison was not fair. Both
 problems were fixed in the harness (a read rule for `skills/`, local port binding
 in the sandbox) and the whole set was run again; the numbers above are from that
 second run only.
+
+## Tasks from real misses
+
+`js-invite-dialog` (hard tier) was added in December from a bug a user found after
+Oldhand printed VERIFIED. No model has been run on it yet, and it is not in the numbers
+above. [ESCAPES.md](ESCAPES.md) says how such a task is made without copying private code.

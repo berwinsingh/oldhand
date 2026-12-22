@@ -37,7 +37,7 @@ check without redoing the search.
 Tool: `python3 "${CLAUDE_SKILL_DIR}/../oldhand/scripts/ledger.py"`, called LEDGER below; run one call
 at a time. If that variable is not expanded on your host, use this skill's own folder in its place.
 If ledger.py is not at that path, the pack is only partly installed: tell the user to install all
-11 skills and stop.
+10 skills and stop.
 
 ## Step 1: Find the task folder and list the questions
 
@@ -172,4 +172,4 @@ Exit: each question has one decision and its reason.
 `research.md`, and `research/` when scouts ran. Tell the user in one line: "<n> questions: <a>
 reuse, <b> stdlib or platform, <c> new dependency (<licenses>), <d> build new." Next: oldhand-plan.
 
-contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn
+contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship

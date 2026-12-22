@@ -22,6 +22,7 @@ the check, and puts the file back byte for byte.
    changed while the test ran, it is left as it is; the backup and the lock are kept.
 
 The check runs twice, so give the host's command timeout more than twice --timeout.
+Text that starts with a dash needs the equals form: --replace="-x".
 
 Results and exit codes:
   0 KILLED    the test command failed with the line broken: the check guards it. You want this.
@@ -31,7 +32,9 @@ Results and exit codes:
               ran), pytest exited 4 or 5, the command could not start, or it timed out.
   3           usage problem (nothing was changed), interrupted, or the restore failed.
 The last 40 lines of the test output are printed. With --ledger and --id, the result is
-recorded as kind mutation (KILLED pass, SURVIVED fail, ERROR blocked).
+recorded as kind mutation (KILLED pass, SURVIVED fail, ERROR blocked). It replaces the earlier
+result of the same --file, --find and --replace, and no other: a line whose break SURVIVED
+stays open until that break is KILLED.
 """
 
 import argparse
@@ -300,7 +303,11 @@ def run(path, find, replace, test, timeout=90, error_pattern=None, ledger_dir=No
     if led and restored:
         ev = "%s: %s: %r -> %r (%s)" % (result, path, find[:80], replace[:80], what)
         try:
-            led.record(ledger_dir, cid, "mutation", LEDGER_STATUS[result], ev, "mutate.py", cmd=test)
+            # The name is the mutation, not the test: only the same break run again replaces this result.
+            where = os.path.relpath(os.path.realpath(path), led.project_root(ledger_dir) or os.getcwd())
+            key = hashlib.sha256("\0".join((where, find, replace)).encode("utf-8", "surrogatepass")).hexdigest()[:12]
+            led.record(ledger_dir, cid, "mutation", LEDGER_STATUS[result], ev, "mutate.py",
+                       cmd="mutate.py %s %s" % (os.path.basename(path), key))
         except led.LedgerError as e:
             raise UsageError("the result was %s, but recording it failed: %s" % (result, e))
     return result, reason, output, restored

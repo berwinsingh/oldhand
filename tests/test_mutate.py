@@ -212,6 +212,11 @@ class Mutate(unittest.TestCase):
         self.assertEqual([(c["criterion"], c["kind"], c["status"], c["by"]) for c in checks],
                          [("AC1", "mutation", "pass", "mutate.py")])
         self.assertIn("KILLED", checks[0]["evidence"])
+        self.run_it("return a + b", "return b + a", ledger_dir=task, cid="AC1")  # another break, the same test
+        self.run_it("return a + b", "return a - b", ledger_dir=task, cid="AC1")
+        checks = ledger.load(task)["checks"]
+        self.assertEqual([c["status"] for c in checks], ["pass", "fail", "pass"])
+        self.assertEqual([c["cmd"] == checks[0]["cmd"] for c in checks], [True, False, True])
 
     def test_command_line_exit_codes(self):
         base = ["--file", self.calc, "--test", self.test]

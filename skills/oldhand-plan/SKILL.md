@@ -30,7 +30,7 @@ folder. "Plan only" or "don't edit" anywhere in the request means plan-only mode
 
 `LEDGER` below means `python3 "${CLAUDE_SKILL_DIR}/../oldhand/scripts/ledger.py"`; run one call at a
 time. If that variable is not expanded on your host, use this skill's own folder. If ledger.py is not
-at that path, the pack is only partly installed: tell the user to install all 11 skills and stop.
+at that path, the pack is only partly installed: tell the user to install all 10 skills and stop.
 `D` is the task folder.
 
 - Reads `D/contract.md`, `trace.md`, `rca.md` and `research.md`, whichever exist.
@@ -82,7 +82,9 @@ Exit: every file has a reason and a criterion.
   required for bugs), negative (auth, role, tenant, invalid input, retry, dependency failure), messy
   (sloppy, hostile, real-world input, not the happy path). Surface: web, native, api or cli.
 - Environments: local, plus each deployed environment the contract names; one acceptance scenario and
-  the failing-case in each.
+  the failing-case in each. For local, name what it runs on: the lightest rung of
+  `${CLAUDE_SKILL_DIR}/../oldhand/references/environment.md` that holds, what is already running, and any
+  container, VM or new service, which needs the user's yes now, not in the middle of QA.
 
 Exit: every AC has an acceptance scenario, every R a regression scenario, a bug has a failing-case,
 and a negative and a messy scenario exist, or the plan says why none applies.
@@ -167,4 +169,4 @@ with different blast radius. The lead decides; most tasks skip it.
 number of files to change, the scenario count, the live-run budget, and any question that blocks the
 build. Next: `oldhand-build` (in plan-only mode, only after the user approves).
 
-contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship -> learn
+contract -> trace -> rca -> research -> plan -> build -> review -> qa -> ship

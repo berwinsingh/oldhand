@@ -38,7 +38,7 @@ const installs = [
     label: "npx",
     blocks: [NPX],
     note:
-      "Installs all eleven skills under ~/.agents/skills and links them for the agents it finds. Add -a cursor (or codex, github-copilot, gemini-cli, opencode, claude-code) to skip the picker.",
+      "Installs all ten skills under ~/.agents/skills and links them for the agents it finds. Add -a cursor (or codex, github-copilot, gemini-cli, opencode, claude-code) to skip the picker.",
     tested: `Tested ${TESTED} on macOS with skills 1.7.2 for claude-code, codex, cursor, github-copilot, gemini-cli and opencode, from a local checkout of this repository.`,
     then: [
       ["Claude Code, Cursor, Copilot, Kiro, Antigravity", `/oldhand ${EXAMPLE}`],
@@ -70,7 +70,7 @@ const installs = [
     ],
     note:
       "~/.agents/skills is read by Codex, Cursor, Copilot, Gemini CLI, OpenCode, Amp, Roo, Goose, Droid and Junie; ~/.claude/skills by Claude Code. Update with git -C ~/.oldhand pull.",
-    tested: `Tested ${TESTED} on macOS with git 2.55.0 and zsh 5.9 against a clone of this branch: eleven links in each folder, and running it twice changes nothing.`,
+    tested: `Tested ${TESTED} on macOS with git 2.55.0 and zsh 5.9 against a clone of this branch: one link per skill in each folder, and running it twice changes nothing.`,
     then: [
       ["Claude Code, Cursor, Copilot", `/oldhand ${EXAMPLE}`],
       ["Codex", `$oldhand ${EXAMPLE}`],
@@ -87,8 +87,7 @@ const stages = [
   ["build", "The fix and one focused test, proven by breaking the fix on purpose and watching the test fail."],
   ["review", "Read-only reviewers, one lens each; the chair refutes every finding."],
   ["qa", "A sub-agent per scenario drives the real app and brings back evidence."],
-  ["ship", "A script computes the verdict from the ledger."],
-  ["learn", "The non-obvious lessons go where the project keeps its instructions."],
+  ["ship", "A script computes the verdict from the ledger, and the lessons go where the project keeps its instructions."],
 ];
 
 const tools = [
@@ -326,14 +325,14 @@ export function App() {
         <section className="hero" aria-labelledby="hero-title">
           <div className="hero-copy">
             <p className="eyebrow">
-              Oldhand v{data.version} · MIT · eleven agent skills
+              Oldhand v{data.version} · MIT · ten agent skills
             </p>
             <h1 id="hero-title" className="display">
               Make your coding agent <em>prove</em> it&nbsp;is&nbsp;done.
             </h1>
             <p className="lede">
               For Claude Code, Codex, Cursor, Copilot, Gemini CLI and any agent that reads{" "}
-              <Code size="inherit">SKILL.md</Code>. One request runs through ten stages, and a small
+              <Code size="inherit">SKILL.md</Code>. One request runs through nine stages, and a small
               script reads the recorded evidence and prints the verdict, so the model can't declare
               itself done.
             </p>
@@ -363,7 +362,7 @@ export function App() {
         <Chapter id="how" n={1} kicker="The chain" title="How it works">
           <p className="prose">
             The conductor, <Link href={`${BLOB}skills/oldhand/SKILL.md`}>oldhand</Link>, routes one request
-            through ten stage skills in order. <Code>rca</Code> runs only for bugs,{" "}
+            through nine stage skills in order. <Code>rca</Code> runs only for bugs,{" "}
             <Code>research</Code> only when something new is built. Each stage writes its file into{" "}
             <Code>.oldhand/&lt;task&gt;/</Code> and can run alone.
           </p>
@@ -517,7 +516,7 @@ export function App() {
 
       <footer className="foot">
         <div className="foot-close">
-          <p className="foot-line">Install the eleven skills</p>
+          <p className="foot-line">Install the ten skills</p>
           <CodeBlock code={NPX} language="bash" title="install" width="100%" hasLanguageLabel={false} />
         </div>
         <div className="foot-row">

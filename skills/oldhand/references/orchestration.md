@@ -71,7 +71,7 @@ Write the chosen models into `plan.md` and pass the model that ran to
 | build | integrates, owns shared files | optional slices, one writer per file, own worktree | worker (Opus-class for hard slices) | no |
 | review | chairs, refutes, fixes | one per lens, 2-6 (usually 4) | worker; lead tier for security on auth, payment or data-deletion paths | yes |
 | qa | re-runs FAILs and the key acceptance scenario | one per scenario, in waves | scout for read-only checks, worker for driving flows | source yes, writes only `qa/` |
-| ship, learn | does it | none | - | - |
+| ship | does it | none | - | - |
 
 ## The brief template
 
@@ -215,6 +215,31 @@ elsewhere found three real bugs.
 
 Why: one project's dev model spend reached $700, mostly from live batches
 repeated every review round.
+
+## Sessions
+
+Every turn re-reads the whole conversation, so a session that carries several
+tasks pays for all of them on every turn, and compaction drops details the next
+task needs. The task folder holds the state, so a new session loses nothing.
+
+- One task per session. Offer a fresh session once, in one line, when a verdict
+  is in and the next request is a different task, or when a long task reaches a
+  stage boundary (after plan, after build, after review) and the context is past
+  half its window or was compacted. The user decides; do not ask twice.
+- First write `D/handoff.md`, at most 30 lines, holding only what the other files
+  do not: the user's corrections and preferences since the contract, decisions and
+  their why, what was tried and failed, what is running (or `qa/env.md`), the
+  uncommitted files that belong to this task and those that do not, and the next
+  step with its stage. No secret values.
+- Then give the line to start with: `Continue the Oldhand task in <absolute task
+  folder>: read handoff.md and contract.md, run LEDGER status, and go on with
+  <stage>.` In Claude Code that is `/clear` and this line after `/oldhand:oldhand`,
+  or a new session where the host has a tool to start one and the user agreed.
+  Elsewhere, a new chat.
+- The new session trusts the ledger, not the handoff: it runs `LEDGER verdict`
+  before it relies on any result.
+- Keep the lead's own context small: sweeps, long logs and wide reads go to
+  scouts that return a conclusion, and a file is read once, in the part needed.
 
 ## Cost
 
